@@ -81,7 +81,24 @@ function mount(html: string): void {
   app().innerHTML = html;
 }
 
-function shell(body: string, step: string): string {
+function renderStepper(step: 1 | 2 | 3 | "after" | ""): string {
+  if (!step) return "";
+  if (step === "after") return `<span class="badge">Almost done</span>`;
+  const labels = ["Pain check", "Guide", "Camera"];
+  return `
+    <nav class="stepper" aria-label="Setup progress">
+      ${labels
+        .map((label, i) => {
+          const num = i + 1;
+          const cls = num < step ? "is-done" : num === step ? "is-active" : "";
+          return `<span class="step-pill ${cls}">${num}. ${label}</span>`;
+        })
+        .join("")}
+    </nav>
+  `;
+}
+
+function shell(body: string, step: 1 | 2 | 3 | "after" | ""): string {
   return `
     <div class="page">
       <header class="top">
@@ -92,7 +109,7 @@ function shell(body: string, step: string): string {
             <small>Move. Think. Progress.</small>
           </div>
         </div>
-        ${step ? `<p class="step">${step}</p>` : ""}
+        ${renderStepper(step)}
       </header>
       ${isDemo() ? `<p class="demo-banner">Practice motion is on. The camera is not being used.</p>` : ""}
       ${body}
@@ -110,26 +127,82 @@ async function showWelcome(): Promise<void> {
   document.body.classList.remove("playing");
   mount(shell(
     `
-    <div class="hero" aria-hidden="true">
-      <i class="sun"></i>
-      <i class="cloud"></i>
-      <i class="hill"></i>
-      <i class="hill far"></i>
-      <i class="ball"></i>
+    <div class="welcome-grid">
+      <section class="card stack">
+        <p class="eyebrow">Physiotherapy Exergame</p>
+        <h1 tabindex="-1">Move at your pace, right from home.</h1>
+        <p>KOAstride turns a seated knee exercise into an interactive game. Sit side-on to your webcam, straighten your knee, and kick the ball.</p>
+        <div class="session-pill">
+          <span id="history">Checking this computer for a saved session…</span>
+        </div>
+        <div class="disclaimer">
+          <p><strong>Prototype notice:</strong> Not a medical device or clinical goniometer. Follow your physiotherapist's plan and stop if pain increases.</p>
+          <p><strong>Privacy:</strong> Camera frames stay strictly inside your browser and are never recorded or uploaded.</p>
+        </div>
+        <div class="actions">
+          <button class="btn" id="begin" type="button">Begin session</button>
+        </div>
+      </section>
+      <aside class="hero-visual" aria-hidden="true">
+        <div class="hero-art">
+          <svg viewBox="0 0 400 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="220" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#DDF2EA"/>
+                <stop offset="1" stop-color="#F2FAF7"/>
+              </linearGradient>
+              <linearGradient id="hillGrad" x1="0" y1="150" x2="0" y2="220" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#6DBB8A"/>
+                <stop offset="1" stop-color="#4B9A69"/>
+              </linearGradient>
+            </defs>
+            <rect width="400" height="220" rx="20" fill="url(#skyGrad)"/>
+            <circle cx="330" cy="52" r="36" fill="#FCE9B2" fill-opacity="0.55"/>
+            <circle cx="330" cy="52" r="22" fill="#F6D57A"/>
+            <path d="M0 166C76 138 164 146 244 162C306 174 356 154 400 140V220H0V166Z" fill="#95D0A8" fill-opacity="0.55"/>
+            <path d="M0 176C94 156 196 154 294 172C338 180 374 174 400 168V220H0V176Z" fill="url(#hillGrad)"/>
+            <!-- Angle gauge motif -->
+            <path d="M126 158C158 158 186 134 194 102" stroke="#17806D" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 6" opacity="0.55"/>
+            <circle cx="194" cy="102" r="6" fill="#E89B1E"/>
+            <path d="M88 112L134 136L194 102" stroke="#0F5C4E" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="134" cy="136" r="8" fill="#FFFFFF" stroke="#0F5C4E" stroke-width="3.5"/>
+            <!-- Trajectory arc -->
+            <path d="M226 152C264 96 312 88 352 126" stroke="#17806D" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 6" opacity="0.45"/>
+            <!-- Paneled soccer ball -->
+            <ellipse cx="228" cy="178" rx="18" ry="5" fill="#102A26" fill-opacity="0.16"/>
+            <circle cx="228" cy="154" r="19" fill="#FFFFFF" stroke="#0F5C4E" stroke-width="3"/>
+            <polygon points="228,144 236,150 233,159 223,159 220,150" fill="#0F5C4E"/>
+            <!-- Clean goal -->
+            <path d="M332 104H368L378 168H332V104Z" fill="#FFFFFF" fill-opacity="0.22"/>
+            <path d="M332 168V104H368" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M368 104L378 168" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="flow-timeline">
+          <div class="flow-item">
+            <span class="flow-dot">1</span>
+            <div>
+              <strong>Quick Pain Check</strong>
+              <small>Log 0–10 before &amp; after</small>
+            </div>
+          </div>
+          <div class="flow-item">
+            <span class="flow-dot">2</span>
+            <div>
+              <strong>Read Seated Guide</strong>
+              <small>Choose Auto, Left, or Right leg</small>
+            </div>
+          </div>
+          <div class="flow-item">
+            <span class="flow-dot">3</span>
+            <div>
+              <strong>Hands-Free Auto-Start</strong>
+              <small>Sit back 2m — starts in 3 seconds</small>
+            </div>
+          </div>
+        </div>
+      </aside>
     </div>
-    <section class="card stack">
-      <h1 tabindex="-1">Welcome</h1>
-      <p>KOAstride turns a seated knee exercise into a small game. You sit side-on to your webcam, straighten your knee, and kick a ball.</p>
-      <div class="disclaimer">
-        <p>This is a student prototype, not a medical device. It does not diagnose your knee, and the angle on screen is an estimate from a flat camera image — not a clinical measurement.</p>
-        <p>Follow the plan your physiotherapist gave you. Stop if pain increases.</p>
-        <p>Your camera picture stays on this computer. It is not recorded or uploaded. A pose model is downloaded so the app can run without a server.</p>
-      </div>
-      <p id="history" class="note">Checking this computer for a saved session…</p>
-      <div class="actions">
-        <button class="btn" id="begin" type="button">Begin</button>
-      </div>
-    </section>
     `,
     "",
   ));
@@ -160,14 +233,17 @@ function begin(): void {
 function showPain(when: "before" | "after"): void {
   screen = when === "before" ? "pain-before" : "pain-after";
   const title = when === "before" ? "How is your knee pain right now?" : "How is your knee pain after that?";
-  const step = when === "before" ? "Step 1 of 3" : "Almost done";
+  const step: 1 | "after" = when === "before" ? 1 : "after";
   mount(shell(
     `
     <section class="card stack">
       <h1 tabindex="-1">${title}</h1>
       <p>Choose a number from 0 to 10. This stays on this computer with your session.</p>
       <div class="pain-grid" id="pain-grid">
-        ${PAIN_WORDS.map((_, index) => `<button type="button" aria-pressed="false">${index}</button>`).join("")}
+        ${PAIN_WORDS.map((_, index) => {
+          const level = index <= 2 ? "low" : index <= 6 ? "mid" : "high";
+          return `<button type="button" data-level="${level}" aria-pressed="false">${index}</button>`;
+        }).join("")}
       </div>
       <p id="pain-caption" class="note" aria-live="polite">Choose the number that fits right now.</p>
       <p id="pain-warning" class="warning" hidden>${
@@ -238,12 +314,12 @@ function showInstructions(): void {
     <section class="card stack">
       <h1 tabindex="-1">How to play: Kick the ball</h1>
       <p>Read these steps before you step back to your chair. This round uses a seated knee extension — the character's leg follows your knee.</p>
-      <ol class="steps">
-        <li>Turn on your camera on the next screen, then sit sideways about two metres back.</li>
-        <li>Start with your knee bent.</li>
-        <li>Straighten your knee toward the ball.</li>
-        <li>Hold it there to charge a stronger kick, then bend again to kick.</li>
-        <li>When your pose is steady on the next screen, the game starts automatically in 3 seconds.</li>
+      <ol class="steps-grid">
+        <li><span class="step-num">1</span><span>Turn on your camera next, then sit sideways about two metres back.</span></li>
+        <li><span class="step-num">2</span><span>Start with your knee comfortably bent (≤ ${FLEXED_ANGLE}°).</span></li>
+        <li><span class="step-num">3</span><span>Straighten your knee toward the ball (≥ ${EXTENDED_ANGLE}°).</span></li>
+        <li><span class="step-num">4</span><span>Hold briefly to charge kick power, then bend back down to kick.</span></li>
+        <li><span class="step-num">5</span><span>Once your pose is steady on the next screen, the game starts automatically in 3s.</span></li>
       </ol>
       <div class="side-picker" role="group" aria-label="Which leg to track">
         <span class="note">Leg to track (you can leave this on Auto):</span>
@@ -260,7 +336,7 @@ function showInstructions(): void {
       </div>
     </section>
     `,
-    "Step 2 of 3",
+    2,
   ));
   bindSidePicker();
   document.querySelector("#to-camera")?.addEventListener("click", showCamera);
@@ -290,13 +366,16 @@ function showCamera(): void {
           </div>
         </div>
         <div class="stack">
-          <p class="angle-hero" id="check-angle" aria-live="polite">—</p>
-          <div class="range-meter" aria-hidden="true">
-            <div class="range-track"><div id="setup-range-fill"></div></div>
-            <div class="range-labels"><span>Bent (${FLEXED_ANGLE}°)</span><span>Straight (${EXTENDED_ANGLE}°)</span></div>
+          <div class="angle-card">
+            <span class="note">Live knee angle</span>
+            <p class="angle-hero" id="check-angle" aria-live="polite">—</p>
+            <div class="range-meter" aria-hidden="true">
+              <div class="range-track"><div id="setup-range-fill"></div></div>
+              <div class="range-labels"><span>Bent (${FLEXED_ANGLE}°)</span><span>Straight (${EXTENDED_ANGLE}°)</span></div>
+            </div>
+            <p id="check-side" class="note">Leg not visible yet</p>
+            <p id="check-framing" class="note" aria-live="polite"></p>
           </div>
-          <p id="check-side" class="note">Leg not visible yet</p>
-          <p id="check-framing" class="note" aria-live="polite"></p>
           <ul class="checks">
             <li id="status-camera">Camera on</li>
             <li id="status-leg">Hip, knee and ankle visible</li>
@@ -320,7 +399,7 @@ function showCamera(): void {
       <p class="note">Demonstration targets, not a prescription: a bent knee is about ${FLEXED_ANGLE}°, and a straightened knee is about ${EXTENDED_ANGLE}°. Your physiotherapist should set the ranges that are right for you.</p>
     </section>
     `,
-    "Step 3 of 3",
+    3,
   ));
   placePreview();
   bindSidePicker();
@@ -425,7 +504,9 @@ function showPlay(): void {
         <div class="stat"><span>Score</span><strong id="score-readout">0</strong></div>
         <div class="power"><span>Kick power</span><div class="bar"><div id="power-fill"></div></div></div>
       </div>
-      <p id="feedback" class="feedback" aria-live="polite">Bend your knee to get ready.</p>
+      <div class="feedback-banner">
+        <p id="feedback" class="feedback" aria-live="polite">Bend your knee to get ready.</p>
+      </div>
       <div class="play-grid">
         <div class="stage-wrap">
           <div id="stage"></div>
@@ -492,6 +573,10 @@ async function showDone(): Promise<void> {
   mount(shell(
     `
     <section class="card stack">
+      <div class="pill-row">
+        <span class="badge">Kick the Ball</span>
+        <span class="badge">Local Session Summary</span>
+      </div>
       <h1 tabindex="-1">Session complete</h1>
       <div class="summary">
         <div class="stat"><span>Kicks</span><strong>${record.reps}</strong></div>
