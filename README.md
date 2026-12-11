@@ -17,6 +17,15 @@ Open http://localhost:5173 in Chrome or Edge.
 
 Add `?demo=1` to drive the game with a sample leg instead of a camera. That path is for development only.
 
+## Games
+
+1. **Kick the Ball** — *Seated knee extension*
+   - Bend your knee (`≤ 115°`), straighten (`≥ 155°`), hold briefly to charge kick power, and bend back down to kick.
+2. **Climb the Hill** — *Mini-squat or sit-to-stand*
+   - Start standing tall (`≥ 162°`), bend gently into a mini-squat (`≤ 128°`), and stand back up to climb uphill.
+
+Each game completes automatically at **20 repetitions** (or **5 repetitions** in `?demo=1` demo mode) and opens an encouraging session summary.
+
 ## What this version includes
 
 - Welcome, exercise selector (**Kick the Ball** and **Climb the Hill**), pain check-in, guide, and hands-free camera setup
