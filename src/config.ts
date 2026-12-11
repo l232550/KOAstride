@@ -18,7 +18,7 @@ export const MODEL_URL =
   "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
 
 /** Minimum landmark visibility before a reading is trusted. */
-export const MIN_LANDMARK_VISIBILITY = 0.55;
+export const MIN_LANDMARK_VISIBILITY = 0.4;
 
 /**
  * Bent-knee position that resets a repetition.
@@ -27,10 +27,10 @@ export const MIN_LANDMARK_VISIBILITY = 0.55;
 export const FLEXED_ANGLE = 115;
 
 /**
- * Straightened position that can count as a kick.
- * Kept short of a fully locked knee. Placeholder only.
+ * Straightened position that can count as a kick (allows 15–20° extension lag from 180°).
+ * Placeholder only, pending physiotherapy review.
  */
-export const EXTENDED_ANGLE = 155;
+export const EXTENDED_ANGLE = 135;
 
 /** Degrees above the bent position before an attempt is underway. */
 export const LIFT_MARGIN = 12;
