@@ -321,6 +321,66 @@ p {
   color: var(--muted);
 }
 
+.game-list {
+  display: grid;
+  gap: 10px;
+}
+
+.game-card {
+  appearance: none;
+  width: 100%;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 2px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 160ms var(--ease);
+}
+
+.game-card:hover {
+  border-color: var(--teal);
+  transform: translateY(-1px);
+}
+
+.game-card strong {
+  display: block;
+  font-size: 1.08rem;
+  font-weight: 800;
+}
+
+.game-card small {
+  display: block;
+  font-size: 0.94rem;
+  color: var(--muted);
+}
+
+.game-tag {
+  font-size: 0.82rem;
+  font-weight: 800;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--mint);
+  color: var(--teal-dark);
+  flex-shrink: 0;
+}
+
+.game-card[aria-pressed="true"] {
+  background: #e1f4ec;
+  border-color: var(--teal-dark);
+  box-shadow: 0 6px 16px rgba(15, 92, 78, 0.14);
+}
+
+.game-card[aria-pressed="true"] .game-tag {
+  background: var(--teal-dark);
+  color: #ffffff;
+}
+
 .eyebrow {
   font-size: 0.88rem;
   font-weight: 800;
@@ -834,6 +894,69 @@ p {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
   gap: 12px;
+}
+
+.done-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.done-card .stat {
+  animation: statPop 420ms var(--ease) both;
+}
+
+.done-card .stat:nth-child(2) { animation-delay: 50ms; }
+.done-card .stat:nth-child(3) { animation-delay: 100ms; }
+.done-card .stat:nth-child(4) { animation-delay: 150ms; }
+.done-card .stat:nth-child(5) { animation-delay: 200ms; }
+.done-card .stat:nth-child(6) { animation-delay: 250ms; }
+.done-card .stat:nth-child(7) { animation-delay: 300ms; }
+
+.confetti-burst {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 120px;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -10px;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  opacity: 0;
+  animation: confettiDrop 1.8s var(--ease) forwards;
+}
+
+@keyframes statPop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes confettiDrop {
+  0% {
+    opacity: 0.95;
+    transform: translateY(0) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(115px) rotate(220deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .done-card .stat,
+  .confetti-piece {
+    animation: none;
+  }
 }
 
 @media (max-width: 900px) {

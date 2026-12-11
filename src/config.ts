@@ -38,8 +38,23 @@ export const LIFT_MARGIN = 12;
 /** How long a held extension takes to fill the power bar. */
 export const HOLD_FOR_FULL_POWER_MS = 800;
 
-/** Encouragement marker only. Finishing is the patient's choice. */
-export const DEMO_REP_GOAL = 8;
+/** Target repetitions to complete a real game session. Finishing early is always the patient's choice. */
+export const REP_GOAL = 20;
+
+/** Shorter repetition goal when running with ?demo=1 for quick testing. */
+export const DEMO_MODE_REP_GOAL = 5;
+
+export function targetReps(demo: boolean): number {
+  return demo ? DEMO_MODE_REP_GOAL : REP_GOAL;
+}
+
+/**
+ * Demonstration thresholds for Climb the Hill (mini-squat / sit-to-stand).
+ * Placeholder values pending physiotherapy domain expert review.
+ */
+export const STAND_ANGLE = 162;
+export const SQUAT_ANGLE = 128;
+export const SQUAT_MARGIN = 10;
 
 export const POSE_LANDMARKS = {
   leftHip: 23,
