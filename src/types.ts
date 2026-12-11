@@ -30,7 +30,7 @@ export type PoseFrame = {
   };
 };
 
-export type ExerciseId = "kick-the-ball" | "climb-the-hill" | "steady-the-boat";
+export type ExerciseId = "open-the-gate" | "kick-the-ball" | "climb-the-hill" | "steady-the-boat";
 
 export type KickEvent = {
   id: number;
