@@ -56,6 +56,13 @@ export const STAND_ANGLE = 162;
 export const SQUAT_ANGLE = 128;
 export const SQUAT_MARGIN = 10;
 
+/**
+ * Demonstration thresholds for Steady the Boat (single-leg balance).
+ * Placeholder values pending physiotherapy domain expert review.
+ */
+export const BOAT_STAND_MIN = 158;
+export const BOAT_HOLD_MS = 3000;
+
 export const POSE_LANDMARKS = {
   leftHip: 23,
   leftKnee: 25,

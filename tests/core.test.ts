@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { jointAngleDegrees, legChain } from "../src/pose/geometry.ts";
 import { ClimbHillCoach } from "../src/exercise/climbHill.ts";
 import { KneeExtensionCoach } from "../src/exercise/kneeExtension.ts";
+import { SteadyBoatCoach } from "../src/exercise/steadyBoat.ts";
 import type { PoseFrame } from "../src/types.ts";
 
 function makeFrame(angle: number | null, confidence = 0.95): PoseFrame {
@@ -119,4 +120,18 @@ test("ClimbHillCoach counts a stand -> mini-squat -> stand rep", () => {
   assert.equal(climb.view().reps, 1);
   assert.equal(climb.view().score, 15);
   assert.equal(climb.view().phase, "ready");
+});
+
+test("SteadyBoatCoach counts a 3-second balance hold", () => {
+  const boat = new SteadyBoatCoach();
+  let t = 1000;
+  boat.tick(makeFrame(165), t);
+  assert.equal(boat.view().phase, "balancing");
+
+  for (let i = 0; i < 30; i += 1) {
+    t += 100;
+    boat.tick(makeFrame(165), t);
+  }
+  assert.equal(boat.view().reps, 1);
+  assert.equal(boat.view().score, 15);
 });
