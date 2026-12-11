@@ -2,6 +2,8 @@ import {
   DEMO_MODE_REP_GOAL,
   EXTENDED_ANGLE,
   FLEXED_ANGLE,
+  GATE_FLEX_ANGLE,
+  GATE_START_ANGLE,
   MIN_LANDMARK_VISIBILITY,
   REP_GOAL,
   SQUAT_ANGLE,
@@ -10,7 +12,9 @@ import {
 } from "../config";
 import { ClimbHillCoach } from "../exercise/climbHill";
 import { KneeExtensionCoach } from "../exercise/kneeExtension";
+import { OpenGateCoach } from "../exercise/openGate";
 import { setClimbAngle, startClimbGame } from "../game/climbGame";
+import { startGateGame } from "../game/gateGame";
 import { setKickAngle, startKickGame } from "../game/kickGame";
 import { PoseTracker, type PreferredSide } from "../pose/PoseTracker";
 import { live, resetLiveSession } from "../session";
@@ -20,10 +24,11 @@ import type { ExerciseId, PoseFrame, SessionRecord } from "../types";
 const tracker = new PoseTracker();
 const coach = new KneeExtensionCoach();
 const climbCoach = new ClimbHillCoach();
+const gateCoach = new OpenGateCoach();
 
 const AUTO_START_MS = 3000;
 
-let selectedExercise: ExerciseId = "kick-the-ball";
+let selectedExercise: ExerciseId = "open-the-gate";
 let playing = false;
 let paused = false;
 let autoFinishTimer: number | null = null;
@@ -53,13 +58,19 @@ export function startApp(): void {
   tracker.onFrame = (frame) => {
     if (playing && !paused) {
       if (selectedExercise === "climb-the-hill") climbCoach.tick(frame, performance.now());
+      else if (selectedExercise === "open-the-gate") gateCoach.tick(frame, performance.now());
       else coach.tick(frame, performance.now());
       if (frame.angle != null && frame.confidence >= MIN_LANDMARK_VISIBILITY && live.startedAt) {
         live.angleSum += frame.angle;
         live.angleSamples += 1;
         live.peakAngle = live.peakAngle == null ? frame.angle : Math.max(live.peakAngle, frame.angle);
       }
-      const activeReps = selectedExercise === "climb-the-hill" ? climbCoach.view().reps : coach.view().reps;
+      const activeReps =
+        selectedExercise === "climb-the-hill"
+          ? climbCoach.view().reps
+          : selectedExercise === "open-the-gate"
+            ? gateCoach.view().reps
+            : coach.view().reps;
       if (activeReps >= targetReps(isDemo()) && autoFinishTimer == null) {
         autoFinishTimer = window.setTimeout(() => {
           autoFinishTimer = null;
@@ -141,6 +152,21 @@ function shell(body: string, step: 1 | 2 | 3 | "after" | ""): string {
 }
 
 function renderHeroArt(exercise: ExerciseId): string {
+  if (exercise === "open-the-gate") {
+    return `
+      <svg viewBox="0 0 400 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="400" height="220" rx="20" fill="#E3F5EE"/>
+        <circle cx="332" cy="54" r="24" fill="#F6D57A"/>
+        <path d="M0 164H400V220H0V164Z" fill="#6DBB8A"/>
+        <path d="M150 220L178 164H222L250 220H150Z" fill="#EFE4CA"/>
+        <rect x="132" y="96" width="20" height="86" rx="6" fill="#D5E3DE"/>
+        <rect x="248" y="96" width="20" height="86" rx="6" fill="#D5E3DE"/>
+        <rect x="154" y="108" width="42" height="68" rx="6" fill="#17806D"/>
+        <rect x="204" y="108" width="42" height="68" rx="6" fill="#17806D"/>
+        <path d="M144 96C160 66 240 66 256 96" stroke="#F6D57A" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+    `;
+  }
   if (exercise === "climb-the-hill") {
     return `
       <svg viewBox="0 0 400 220" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -218,19 +244,26 @@ async function showWelcome(): Promise<void> {
         <div class="stack-sm">
           <p class="eyebrow">Choose an exercise</p>
           <div class="game-list" role="radiogroup" aria-label="Choose an exercise">
+            <button class="game-card" type="button" data-exercise="open-the-gate" aria-pressed="${selectedExercise === "open-the-gate"}">
+              <div>
+                <strong>Open the Gate</strong>
+                <small>Heel slides or knee flexion</small>
+              </div>
+              <span class="game-tag">Game 1</span>
+            </button>
             <button class="game-card" type="button" data-exercise="kick-the-ball" aria-pressed="${selectedExercise === "kick-the-ball"}">
               <div>
                 <strong>Kick the Ball</strong>
                 <small>Seated knee extension</small>
               </div>
-              <span class="game-tag">Game 1</span>
+              <span class="game-tag">Game 2</span>
             </button>
             <button class="game-card" type="button" data-exercise="climb-the-hill" aria-pressed="${selectedExercise === "climb-the-hill"}">
               <div>
                 <strong>Climb the Hill</strong>
                 <small>Mini-squat or sit-to-stand</small>
               </div>
-              <span class="game-tag">Game 2</span>
+              <span class="game-tag">Game 3</span>
             </button>
           </div>
         </div>
@@ -392,6 +425,7 @@ function showInstructions(): void {
   screen = "instructions";
   const preferred = tracker.getPreferredSide();
   const isClimb = selectedExercise === "climb-the-hill";
+  const isGate = selectedExercise === "open-the-gate";
   const stepsHtml = isClimb
     ? `
         <li><span class="step-num">1</span><span>Turn on your camera next, then stand sideways about two metres back.</span></li>
@@ -400,7 +434,15 @@ function showInstructions(): void {
         <li><span class="step-num">4</span><span>Stand back up smoothly to climb one step up the hill.</span></li>
         <li><span class="step-num">5</span><span>Once your pose is steady on the next screen, the game starts automatically in 3s.</span></li>
       `
-    : `
+    : isGate
+      ? `
+        <li><span class="step-num">1</span><span>Turn on your camera next, then sit sideways about two metres back.</span></li>
+        <li><span class="step-num">2</span><span>Start with your leg straightened forward (≥ ${GATE_START_ANGLE}°).</span></li>
+        <li><span class="step-num">3</span><span>Slide your heel back to bend your knee (≤ ${GATE_FLEX_ANGLE}°) and open the gate.</span></li>
+        <li><span class="step-num">4</span><span>Slide your heel forward again to close the gate and score.</span></li>
+        <li><span class="step-num">5</span><span>Once your pose is steady on the next screen, the game starts automatically in 3s.</span></li>
+      `
+      : `
         <li><span class="step-num">1</span><span>Turn on your camera next, then sit sideways about two metres back.</span></li>
         <li><span class="step-num">2</span><span>Start with your knee comfortably bent (≤ ${FLEXED_ANGLE}°).</span></li>
         <li><span class="step-num">3</span><span>Straighten your knee toward the ball (≥ ${EXTENDED_ANGLE}°).</span></li>
@@ -410,11 +452,13 @@ function showInstructions(): void {
   mount(shell(
     `
     <section class="card stack">
-      <h1 tabindex="-1">${isClimb ? "How to play: Climb the hill" : "How to play: Kick the ball"}</h1>
+      <h1 tabindex="-1">${isClimb ? "How to play: Climb the hill" : isGate ? "How to play: Open the gate" : "How to play: Kick the ball"}</h1>
       <p>${
         isClimb
           ? "Read these steps before you step back. This round uses a gentle mini-squat or sit-to-stand — each rep moves your hiker uphill."
-          : "Read these steps before you step back to your chair. This round uses a seated knee extension — the character's leg follows your knee."
+          : isGate
+            ? "Read these steps before you step back. This round uses heel slides or knee flexion — bending your knee opens the garden gate."
+            : "Read these steps before you step back to your chair. This round uses a seated knee extension — the character's leg follows your knee."
       }</p>
       <ol class="steps-grid">
         ${stepsHtml}
@@ -578,11 +622,14 @@ function showPlay(): void {
   playing = true;
   paused = false;
   const isClimb = selectedExercise === "climb-the-hill";
+  const isGate = selectedExercise === "open-the-gate";
   const goal = targetReps(isDemo());
   coach.reset();
   climbCoach.reset();
+  gateCoach.reset();
   coach.setGoal(goal);
   climbCoach.setGoal(goal);
+  gateCoach.setGoal(goal);
   live.startedAt = Date.now();
   live.angleSum = 0;
   live.angleSamples = 0;
@@ -596,19 +643,19 @@ function showPlay(): void {
           <span class="mark" aria-hidden="true"></span>
           <div>
             <strong>KOAstride</strong>
-            <small>${isClimb ? "Climb the hill" : "Kick the ball"}</small>
+            <small>${isClimb ? "Climb the hill" : isGate ? "Open the gate" : "Kick the ball"}</small>
           </div>
         </div>
         <button class="btn danger" id="stop-btn" type="button">Stop</button>
       </header>
       <div class="hud">
         <div class="stat"><span>Knee angle</span><strong id="angle-readout" aria-live="polite">—</strong></div>
-        <div class="stat"><span>${isClimb ? "Steps" : "Kicks"}</span><strong id="rep-readout">0</strong></div>
+        <div class="stat"><span>${isClimb ? "Steps" : isGate ? "Gates" : "Kicks"}</span><strong id="rep-readout">0</strong></div>
         <div class="stat"><span>Score</span><strong id="score-readout">0</strong></div>
-        <div class="power"><span>${isClimb ? "Squat depth" : "Kick power"}</span><div class="bar"><div id="power-fill"></div></div></div>
+        <div class="power"><span>${isClimb ? "Squat depth" : isGate ? "Gate opening" : "Kick power"}</span><div class="bar"><div id="power-fill"></div></div></div>
       </div>
       <div class="feedback-banner">
-        <p id="feedback" class="feedback" aria-live="polite">${isClimb ? "Stand tall to get ready." : "Bend your knee to get ready."}</p>
+        <p id="feedback" class="feedback" aria-live="polite">${isClimb ? "Stand tall to get ready." : isGate ? "Straighten your leg to get ready." : "Bend your knee to get ready."}</p>
       </div>
       <div class="play-grid">
         <div class="stage-wrap">
@@ -635,7 +682,11 @@ function showPlay(): void {
   const stage = document.querySelector<HTMLElement>("#stage");
   if (!stage) return;
   game?.destroy(true);
-  game = isClimb ? startClimbGame(stage, climbCoach, targetReps(isDemo())) : startKickGame(stage, coach);
+  game = isClimb
+    ? startClimbGame(stage, climbCoach, targetReps(isDemo()))
+    : isGate
+      ? startGateGame(stage, gateCoach)
+      : startKickGame(stage, coach);
   document.querySelector("#stop-btn")?.addEventListener("click", () => setStopDialog(true));
   document.querySelector("#keep-going")?.addEventListener("click", () => setStopDialog(false));
   document.querySelector("#end-session")?.addEventListener("click", finishPlaying);
@@ -647,6 +698,7 @@ function setStopDialog(open: boolean): void {
   if (!open) {
     coach.resetClock();
     climbCoach.resetClock();
+    gateCoach.resetClock();
   }
   const dialog = document.querySelector<HTMLElement>("#stop-dialog");
   if (dialog) dialog.hidden = !open;
@@ -681,7 +733,8 @@ async function showDone(): Promise<void> {
     }
   }
   const isClimb = record.exercise === "climb-the-hill";
-  const gameName = isClimb ? "Climb the Hill" : "Kick the Ball";
+  const isGate = record.exercise === "open-the-gate";
+  const gameName = isClimb ? "Climb the Hill" : isGate ? "Open the Gate" : "Kick the Ball";
   const goal = targetReps(isDemo());
   const completedGoal = record.reps >= goal;
   const doneTitle = completedGoal
@@ -709,7 +762,7 @@ async function showDone(): Promise<void> {
       <h1 tabindex="-1">${doneTitle}</h1>
       <p>${doneSubtitle}</p>
       <div class="summary">
-        <div class="stat"><span>${isClimb ? "Steps" : "Kicks"}</span><strong>${record.reps}</strong></div>
+        <div class="stat"><span>${isClimb ? "Steps" : isGate ? "Gates" : "Kicks"}</span><strong>${record.reps}</strong></div>
         <div class="stat"><span>Score</span><strong>${record.score}</strong></div>
         <div class="stat"><span>Time</span><strong>${formatDuration(record.durationMs)}</strong></div>
         <div class="stat"><span>Pain before</span><strong>${formatPain(record.painBefore)}</strong></div>
@@ -735,7 +788,12 @@ async function showDone(): Promise<void> {
 }
 
 function buildRecord(): SessionRecord {
-  const view = selectedExercise === "climb-the-hill" ? climbCoach.view() : coach.view();
+  const view =
+    selectedExercise === "climb-the-hill"
+      ? climbCoach.view()
+      : selectedExercise === "open-the-gate"
+        ? gateCoach.view()
+        : coach.view();
   const endedAt = Date.now();
   const startedAt = live.startedAt ?? endedAt;
   return {
@@ -816,7 +874,12 @@ function updateLiveReadouts(frame: PoseFrame): void {
     }
   }
 
-  const view = selectedExercise === "climb-the-hill" ? climbCoach.view() : coach.view();
+  const view =
+    selectedExercise === "climb-the-hill"
+      ? climbCoach.view()
+      : selectedExercise === "open-the-gate"
+        ? gateCoach.view()
+        : coach.view();
   const reps = document.querySelector("#rep-readout");
   const score = document.querySelector("#score-readout");
   const feedback = document.querySelector("#feedback");
@@ -862,7 +925,12 @@ function updateAutoStartUI(steady: boolean, progress: number): void {
   }
 
   const remaining = Math.max(1, Math.ceil(((1 - progress) * AUTO_START_MS) / 1000));
-  const gameTitle = selectedExercise === "climb-the-hill" ? "Climb the Hill" : "Kick the Ball";
+  const gameTitle =
+    selectedExercise === "climb-the-hill"
+      ? "Climb the Hill"
+      : selectedExercise === "open-the-gate"
+        ? "Open the Gate"
+        : "Kick the Ball";
   text.textContent = `Pose ready! Starting ${gameTitle} in ${remaining}…`;
   fill.style.width = `${Math.round(Math.min(1, Math.max(0, progress)) * 100)}%`;
 }
