@@ -234,6 +234,10 @@ async function showWelcome(): Promise<void> {
             </button>
           </div>
         </div>
+        <div class="disclaimer">
+          <p><strong>Prototype notice:</strong> Not a medical device or clinical goniometer. Follow your physiotherapist's plan and stop if pain increases.</p>
+          <p><strong>Privacy:</strong> Camera frames stay strictly inside your browser and are never recorded or uploaded.</p>
+        </div>
         <div class="actions">
           <button class="btn" id="begin" type="button">Begin session</button>
         </div>
@@ -241,10 +245,6 @@ async function showWelcome(): Promise<void> {
       <aside class="hero-visual" aria-hidden="true">
         <div class="hero-art" id="hero-art">
           ${renderHeroArt(selectedExercise)}
-        </div>
-        <div class="disclaimer">
-          <p><strong>Prototype notice:</strong> Not a medical device or clinical goniometer. Follow your physiotherapist's plan and stop if pain increases.</p>
-          <p><strong>Privacy:</strong> Camera frames stay strictly inside your browser and are never recorded or uploaded.</p>
         </div>
         <div class="flow-timeline">
           <div class="flow-item">
@@ -706,6 +706,10 @@ async function showDone(): Promise<void> {
     `
     <section class="card stack done-card">
       ${confettiHtml}
+      <div class="pill-row">
+        <span class="badge">${gameName}</span>
+        <span class="badge">Local Session Summary</span>
+      </div>
       <h1 tabindex="-1">${doneTitle}</h1>
       <p>${doneSubtitle}</p>
       <div class="summary">
