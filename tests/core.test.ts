@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { jointAngleDegrees, legChain } from "../src/pose/geometry.ts";
 import { ClimbHillCoach } from "../src/exercise/climbHill.ts";
 import { KneeExtensionCoach } from "../src/exercise/kneeExtension.ts";
+import { OpenGateCoach } from "../src/exercise/openGate.ts";
 import type { PoseFrame } from "../src/types.ts";
 
 function makeFrame(angle: number | null, confidence = 0.95): PoseFrame {
@@ -119,4 +120,21 @@ test("ClimbHillCoach counts a stand -> mini-squat -> stand rep", () => {
   assert.equal(climb.view().reps, 1);
   assert.equal(climb.view().score, 15);
   assert.equal(climb.view().phase, "ready");
+});
+
+test("OpenGateCoach counts an extend -> flex -> extend rep", () => {
+  const gate = new OpenGateCoach();
+  gate.tick(makeFrame(160), 1000);
+  assert.equal(gate.view().phase, "ready");
+
+  gate.tick(makeFrame(130), 1050);
+  assert.equal(gate.view().phase, "flexing");
+
+  gate.tick(makeFrame(100), 1100);
+  assert.equal(gate.view().phase, "gate-open");
+
+  gate.tick(makeFrame(160), 1150);
+  assert.equal(gate.view().reps, 1);
+  assert.equal(gate.view().score, 15);
+  assert.equal(gate.view().phase, "ready");
 });
