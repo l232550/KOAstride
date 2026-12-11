@@ -19,11 +19,13 @@ Add `?demo=1` to drive the game with a sample leg instead of a camera. That path
 
 ## Games
 
-1. **Kick the Ball** — *Seated knee extension*
+1. **Open the Gate** — *Heel slides or knee flexion*
+   - Start with your leg extended (`≥ 155°`), slide your heel back to bend your knee (`≤ 105°`) to open the gate, then straighten to score.
+2. **Kick the Ball** — *Seated knee extension*
    - Bend your knee (`≤ 115°`), straighten (`≥ 155°`), hold briefly to charge kick power, and bend back down to kick.
-2. **Climb the Hill** — *Mini-squat or sit-to-stand*
+3. **Climb the Hill** — *Mini-squat or sit-to-stand*
    - Start standing tall (`≥ 162°`), bend gently into a mini-squat (`≤ 128°`), and stand back up to climb uphill.
-3. **Steady the Boat** — *Single-leg balance*
+4. **Steady the Boat** — *Single-leg balance*
    - Stand tall on your supporting leg (`≥ 158°`) and hold steady for 3 seconds to keep the boat level.
 
 Each game completes automatically at **20 repetitions** (or **5 repetitions** in `?demo=1` demo mode) and opens an encouraging session summary.
