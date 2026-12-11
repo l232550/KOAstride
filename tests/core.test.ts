@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { jointAngleDegrees, legChain } from "../src/pose/geometry.ts";
+import { ClimbHillCoach } from "../src/exercise/climbHill.ts";
 import { KneeExtensionCoach } from "../src/exercise/kneeExtension.ts";
 import type { PoseFrame } from "../src/types.ts";
 
@@ -101,4 +102,21 @@ test("KneeExtensionCoach resetClock ignores pause duration", () => {
   coach.resetClock();
   coach.tick(makeFrame(160), 11100);
   assert.ok(coach.view().power < 0.3, `Power jumped during pause: ${coach.view().power}`);
+});
+
+test("ClimbHillCoach counts a stand -> mini-squat -> stand rep", () => {
+  const climb = new ClimbHillCoach();
+  climb.tick(makeFrame(170), 1000);
+  assert.equal(climb.view().phase, "ready");
+
+  climb.tick(makeFrame(145), 1050);
+  assert.equal(climb.view().phase, "descending");
+
+  climb.tick(makeFrame(125), 1100);
+  assert.equal(climb.view().phase, "at-bottom");
+
+  climb.tick(makeFrame(166), 1150);
+  assert.equal(climb.view().reps, 1);
+  assert.equal(climb.view().score, 15);
+  assert.equal(climb.view().phase, "ready");
 });

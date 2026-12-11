@@ -19,15 +19,15 @@ Add `?demo=1` to drive the game with a sample leg instead of a camera. That path
 
 ## What this version includes
 
-- Welcome, pain check-in, camera setup, and exercise instructions
-- Local pose tracking with hip, knee, and ankle landmarks
-- A 2D knee-angle estimate and a repetition counter
-- One game: Kick the Ball
-- A session summary stored in IndexedDB on this computer
+- Welcome, exercise selector (**Kick the Ball** and **Climb the Hill**), pain check-in, guide, and hands-free camera setup
+- Local pose tracking with hip, knee, and ankle landmarks (`Auto` / `Left` / `Right` leg selection)
+- A 2D knee-angle estimate and repetition counters for seated knee extension and mini-squat / sit-to-stand
+- Two playable games: **Kick the Ball** and **Climb the Hill**
+- Automatic session completion at **20 repetitions** (with an option to stop anytime) and an encouraging summary stored in IndexedDB on this computer
 
 ## What is intentionally not in yet
 
-Climb the Hill, Open the Gate, Steady the Boat, the cognitive tasks, and adaptive progression wait until this tracking loop is reliable. Movement targets in `src/config.ts` are demonstration settings for the prototype. They are not a physiotherapy prescription.
+Open the Gate, Steady the Boat, the cognitive tasks, and adaptive progression wait until this tracking loop is reliable. Movement targets in `src/config.ts` are demonstration settings for the prototype. They are not a physiotherapy prescription.
 
 ## Stack
 

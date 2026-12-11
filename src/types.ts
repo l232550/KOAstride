@@ -30,6 +30,8 @@ export type PoseFrame = {
   };
 };
 
+export type ExerciseId = "kick-the-ball" | "climb-the-hill";
+
 export type KickEvent = {
   id: number;
   power: number;
@@ -38,7 +40,7 @@ export type KickEvent = {
 
 export type SessionRecord = {
   id: string;
-  exercise: "kick-the-ball";
+  exercise: ExerciseId;
   startedAt: number;
   endedAt: number;
   reps: number;

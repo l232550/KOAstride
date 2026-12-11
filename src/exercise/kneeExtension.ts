@@ -1,10 +1,10 @@
 import {
-  DEMO_REP_GOAL,
   EXTENDED_ANGLE,
   FLEXED_ANGLE,
   HOLD_FOR_FULL_POWER_MS,
   LIFT_MARGIN,
   MIN_LANDMARK_VISIBILITY,
+  REP_GOAL,
 } from "../config";
 import type { KickEvent, PoseFrame } from "../types";
 
@@ -40,6 +40,11 @@ export class KneeExtensionCoach {
   private peak = 0;
   private trackingOk = false;
   private goalNoted = false;
+  private goal = REP_GOAL;
+
+  setGoal(goal: number): void {
+    this.goal = goal;
+  }
 
   reset(): void {
     this.reps = 0;
@@ -172,9 +177,9 @@ export class KneeExtensionCoach {
     this.power = 0;
     this.holdMs = 0;
     this.phase = "need-flex";
-    if (this.reps === DEMO_REP_GOAL && !this.goalNoted) {
+    if (this.reps === this.goal && !this.goalNoted) {
       this.goalNoted = true;
-      this.say("Good kick. You've reached 8. Keep going, or press Stop when you want to finish.", now, 2200);
+      this.say(`🎉 Amazing! ${this.goal} kicks complete!`, now, 2200);
       return;
     }
     this.say("Good kick.", now, 1100);

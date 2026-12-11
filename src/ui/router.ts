@@ -1,18 +1,32 @@
-import { EXTENDED_ANGLE, FLEXED_ANGLE, MIN_LANDMARK_VISIBILITY } from "../config";
+import {
+  DEMO_MODE_REP_GOAL,
+  EXTENDED_ANGLE,
+  FLEXED_ANGLE,
+  MIN_LANDMARK_VISIBILITY,
+  REP_GOAL,
+  SQUAT_ANGLE,
+  STAND_ANGLE,
+  targetReps,
+} from "../config";
+import { ClimbHillCoach } from "../exercise/climbHill";
 import { KneeExtensionCoach } from "../exercise/kneeExtension";
+import { setClimbAngle, startClimbGame } from "../game/climbGame";
 import { setKickAngle, startKickGame } from "../game/kickGame";
 import { PoseTracker, type PreferredSide } from "../pose/PoseTracker";
 import { live, resetLiveSession } from "../session";
 import { latestSession, saveSession } from "../storage/db";
-import type { PoseFrame, SessionRecord } from "../types";
+import type { ExerciseId, PoseFrame, SessionRecord } from "../types";
 
 const tracker = new PoseTracker();
 const coach = new KneeExtensionCoach();
+const climbCoach = new ClimbHillCoach();
 
 const AUTO_START_MS = 3000;
 
+let selectedExercise: ExerciseId = "kick-the-ball";
 let playing = false;
 let paused = false;
+let autoFinishTimer: number | null = null;
 let game: { destroy: (removeCanvas: boolean) => void } | null = null;
 let stableSince: number | null = null;
 let countdownStart: number | null = null;
@@ -38,14 +52,23 @@ const PAIN_WORDS = [
 export function startApp(): void {
   tracker.onFrame = (frame) => {
     if (playing && !paused) {
-      coach.tick(frame, performance.now());
+      if (selectedExercise === "climb-the-hill") climbCoach.tick(frame, performance.now());
+      else coach.tick(frame, performance.now());
       if (frame.angle != null && frame.confidence >= MIN_LANDMARK_VISIBILITY && live.startedAt) {
         live.angleSum += frame.angle;
         live.angleSamples += 1;
         live.peakAngle = live.peakAngle == null ? frame.angle : Math.max(live.peakAngle, frame.angle);
       }
+      const activeReps = selectedExercise === "climb-the-hill" ? climbCoach.view().reps : coach.view().reps;
+      if (activeReps >= targetReps(isDemo()) && autoFinishTimer == null) {
+        autoFinishTimer = window.setTimeout(() => {
+          autoFinishTimer = null;
+          if (playing) finishPlaying();
+        }, 1200);
+      }
     }
-    setKickAngle(playing ? frame.angle : null);
+    setKickAngle(playing && selectedExercise === "kick-the-ball" ? frame.angle : null);
+    setClimbAngle(playing && selectedExercise === "climb-the-hill" ? frame.angle : null);
     updateLiveReadouts(frame);
   };
   tracker.onError = (message) => setStatus(message);
@@ -111,9 +134,66 @@ function shell(body: string, step: 1 | 2 | 3 | "after" | ""): string {
         </div>
         ${renderStepper(step)}
       </header>
-      ${isDemo() ? `<p class="demo-banner">Practice motion is on. The camera is not being used.</p>` : ""}
+      ${isDemo() ? `<p class="demo-banner">Practice motion is on (demo goal: ${DEMO_MODE_REP_GOAL} reps — real games require ${REP_GOAL} reps to complete).</p>` : ""}
       ${body}
     </div>
+  `;
+}
+
+function renderHeroArt(exercise: ExerciseId): string {
+  if (exercise === "climb-the-hill") {
+    return `
+      <svg viewBox="0 0 400 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="skyClimb" x1="0" y1="0" x2="0" y2="220" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#DDF2EA"/>
+            <stop offset="1" stop-color="#F2FAF7"/>
+          </linearGradient>
+        </defs>
+        <rect width="400" height="220" rx="20" fill="url(#skyClimb)"/>
+        <circle cx="72" cy="52" r="32" fill="#FCE9B2" fill-opacity="0.55"/>
+        <circle cx="72" cy="52" r="20" fill="#F6D57A"/>
+        <path d="M120 220L270 72L400 220H120Z" fill="#95D0A8" fill-opacity="0.55"/>
+        <path d="M0 196L54 188L332 76L400 76V220H0V196Z" fill="#6DBB8A"/>
+        <path d="M54 188L332 76" stroke="#EFE4CA" stroke-width="10" stroke-linecap="round"/>
+        <line x1="332" y1="76" x2="332" y2="34" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+        <polygon points="332,34 364,44 332,54" fill="#E89B1E"/>
+        <ellipse cx="170" cy="144" rx="18" ry="5" fill="#102A26" fill-opacity="0.16"/>
+        <path d="M168 118L180 130L170 142" stroke="#0F5C4E" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="158" y="88" width="22" height="30" rx="9" fill="#17806D"/>
+        <circle cx="169" cy="76" r="10" fill="#F2C7A5"/>
+      </svg>
+    `;
+  }
+  return `
+    <svg viewBox="0 0 400 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="220" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#DDF2EA"/>
+          <stop offset="1" stop-color="#F2FAF7"/>
+        </linearGradient>
+        <linearGradient id="hillGrad" x1="0" y1="150" x2="0" y2="220" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#6DBB8A"/>
+          <stop offset="1" stop-color="#4B9A69"/>
+        </linearGradient>
+      </defs>
+      <rect width="400" height="220" rx="20" fill="url(#skyGrad)"/>
+      <circle cx="330" cy="52" r="36" fill="#FCE9B2" fill-opacity="0.55"/>
+      <circle cx="330" cy="52" r="22" fill="#F6D57A"/>
+      <path d="M0 166C76 138 164 146 244 162C306 174 356 154 400 140V220H0V166Z" fill="#95D0A8" fill-opacity="0.55"/>
+      <path d="M0 176C94 156 196 154 294 172C338 180 374 174 400 168V220H0V176Z" fill="url(#hillGrad)"/>
+      <path d="M126 158C158 158 186 134 194 102" stroke="#17806D" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 6" opacity="0.55"/>
+      <circle cx="194" cy="102" r="6" fill="#E89B1E"/>
+      <path d="M88 112L134 136L194 102" stroke="#0F5C4E" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="134" cy="136" r="8" fill="#FFFFFF" stroke="#0F5C4E" stroke-width="3.5"/>
+      <path d="M226 152C264 96 312 88 352 126" stroke="#17806D" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 6" opacity="0.45"/>
+      <ellipse cx="228" cy="178" rx="18" ry="5" fill="#102A26" fill-opacity="0.16"/>
+      <circle cx="228" cy="154" r="19" fill="#FFFFFF" stroke="#0F5C4E" stroke-width="3"/>
+      <polygon points="228,144 236,150 233,159 223,159 220,150" fill="#0F5C4E"/>
+      <path d="M332 104H368L378 168H332V104Z" fill="#FFFFFF" fill-opacity="0.22"/>
+      <path d="M332 168V104H368" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M368 104L378 168" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+    </svg>
   `;
 }
 
@@ -135,6 +215,25 @@ async function showWelcome(): Promise<void> {
         <div class="session-pill">
           <span id="history">Checking this computer for a saved session…</span>
         </div>
+        <div class="stack-sm">
+          <p class="eyebrow">Choose an exercise</p>
+          <div class="game-list" role="radiogroup" aria-label="Choose an exercise">
+            <button class="game-card" type="button" data-exercise="kick-the-ball" aria-pressed="${selectedExercise === "kick-the-ball"}">
+              <div>
+                <strong>Kick the Ball</strong>
+                <small>Seated knee extension</small>
+              </div>
+              <span class="game-tag">Game 1</span>
+            </button>
+            <button class="game-card" type="button" data-exercise="climb-the-hill" aria-pressed="${selectedExercise === "climb-the-hill"}">
+              <div>
+                <strong>Climb the Hill</strong>
+                <small>Mini-squat or sit-to-stand</small>
+              </div>
+              <span class="game-tag">Game 2</span>
+            </button>
+          </div>
+        </div>
         <div class="disclaimer">
           <p><strong>Prototype notice:</strong> Not a medical device or clinical goniometer. Follow your physiotherapist's plan and stop if pain increases.</p>
           <p><strong>Privacy:</strong> Camera frames stay strictly inside your browser and are never recorded or uploaded.</p>
@@ -144,39 +243,8 @@ async function showWelcome(): Promise<void> {
         </div>
       </section>
       <aside class="hero-visual" aria-hidden="true">
-        <div class="hero-art">
-          <svg viewBox="0 0 400 220" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="220" gradientUnits="userSpaceOnUse">
-                <stop offset="0" stop-color="#DDF2EA"/>
-                <stop offset="1" stop-color="#F2FAF7"/>
-              </linearGradient>
-              <linearGradient id="hillGrad" x1="0" y1="150" x2="0" y2="220" gradientUnits="userSpaceOnUse">
-                <stop offset="0" stop-color="#6DBB8A"/>
-                <stop offset="1" stop-color="#4B9A69"/>
-              </linearGradient>
-            </defs>
-            <rect width="400" height="220" rx="20" fill="url(#skyGrad)"/>
-            <circle cx="330" cy="52" r="36" fill="#FCE9B2" fill-opacity="0.55"/>
-            <circle cx="330" cy="52" r="22" fill="#F6D57A"/>
-            <path d="M0 166C76 138 164 146 244 162C306 174 356 154 400 140V220H0V166Z" fill="#95D0A8" fill-opacity="0.55"/>
-            <path d="M0 176C94 156 196 154 294 172C338 180 374 174 400 168V220H0V176Z" fill="url(#hillGrad)"/>
-            <!-- Angle gauge motif -->
-            <path d="M126 158C158 158 186 134 194 102" stroke="#17806D" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 6" opacity="0.55"/>
-            <circle cx="194" cy="102" r="6" fill="#E89B1E"/>
-            <path d="M88 112L134 136L194 102" stroke="#0F5C4E" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="134" cy="136" r="8" fill="#FFFFFF" stroke="#0F5C4E" stroke-width="3.5"/>
-            <!-- Trajectory arc -->
-            <path d="M226 152C264 96 312 88 352 126" stroke="#17806D" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 6" opacity="0.45"/>
-            <!-- Paneled soccer ball -->
-            <ellipse cx="228" cy="178" rx="18" ry="5" fill="#102A26" fill-opacity="0.16"/>
-            <circle cx="228" cy="154" r="19" fill="#FFFFFF" stroke="#0F5C4E" stroke-width="3"/>
-            <polygon points="228,144 236,150 233,159 223,159 220,150" fill="#0F5C4E"/>
-            <!-- Clean goal -->
-            <path d="M332 104H368L378 168H332V104Z" fill="#FFFFFF" fill-opacity="0.22"/>
-            <path d="M332 168V104H368" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M368 104L378 168" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
-          </svg>
+        <div class="hero-art" id="hero-art">
+          ${renderHeroArt(selectedExercise)}
         </div>
         <div class="flow-timeline">
           <div class="flow-item">
@@ -206,6 +274,16 @@ async function showWelcome(): Promise<void> {
     `,
     "",
   ));
+  document.querySelectorAll<HTMLButtonElement>("[data-exercise]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      selectedExercise = (btn.dataset.exercise as ExerciseId | undefined) ?? "kick-the-ball";
+      document.querySelectorAll("[data-exercise]").forEach((other) => {
+        other.setAttribute("aria-pressed", other === btn ? "true" : "false");
+      });
+      const art = document.querySelector("#hero-art");
+      if (art) art.innerHTML = renderHeroArt(selectedExercise);
+    });
+  });
   document.querySelector("#begin")?.addEventListener("click", begin);
   focusHeading();
   const history = document.querySelector("#history");
@@ -222,7 +300,11 @@ async function showWelcome(): Promise<void> {
 
 function begin(): void {
   resetLiveSession();
+  const goal = targetReps(isDemo());
   coach.reset();
+  climbCoach.reset();
+  coach.setGoal(goal);
+  climbCoach.setGoal(goal);
   saved = false;
   stableSince = null;
   countdownStart = null;
@@ -309,17 +391,33 @@ function acceptPain(when: "before" | "after", value: number | null): void {
 function showInstructions(): void {
   screen = "instructions";
   const preferred = tracker.getPreferredSide();
-  mount(shell(
-    `
-    <section class="card stack">
-      <h1 tabindex="-1">How to play: Kick the ball</h1>
-      <p>Read these steps before you step back to your chair. This round uses a seated knee extension — the character's leg follows your knee.</p>
-      <ol class="steps-grid">
+  const isClimb = selectedExercise === "climb-the-hill";
+  const stepsHtml = isClimb
+    ? `
+        <li><span class="step-num">1</span><span>Turn on your camera next, then stand sideways about two metres back.</span></li>
+        <li><span class="step-num">2</span><span>Start standing tall (≥ ${STAND_ANGLE}°).</span></li>
+        <li><span class="step-num">3</span><span>Slowly bend your knees into a gentle mini-squat (≤ ${SQUAT_ANGLE}°).</span></li>
+        <li><span class="step-num">4</span><span>Stand back up smoothly to climb one step up the hill.</span></li>
+        <li><span class="step-num">5</span><span>Once your pose is steady on the next screen, the game starts automatically in 3s.</span></li>
+      `
+    : `
         <li><span class="step-num">1</span><span>Turn on your camera next, then sit sideways about two metres back.</span></li>
         <li><span class="step-num">2</span><span>Start with your knee comfortably bent (≤ ${FLEXED_ANGLE}°).</span></li>
         <li><span class="step-num">3</span><span>Straighten your knee toward the ball (≥ ${EXTENDED_ANGLE}°).</span></li>
         <li><span class="step-num">4</span><span>Hold briefly to charge kick power, then bend back down to kick.</span></li>
         <li><span class="step-num">5</span><span>Once your pose is steady on the next screen, the game starts automatically in 3s.</span></li>
+      `;
+  mount(shell(
+    `
+    <section class="card stack">
+      <h1 tabindex="-1">${isClimb ? "How to play: Climb the hill" : "How to play: Kick the ball"}</h1>
+      <p>${
+        isClimb
+          ? "Read these steps before you step back. This round uses a gentle mini-squat or sit-to-stand — each rep moves your hiker uphill."
+          : "Read these steps before you step back to your chair. This round uses a seated knee extension — the character's leg follows your knee."
+      }</p>
+      <ol class="steps-grid">
+        ${stepsHtml}
       </ol>
       <div class="side-picker" role="group" aria-label="Which leg to track">
         <span class="note">Leg to track (you can leave this on Auto):</span>
@@ -479,7 +577,12 @@ function showPlay(): void {
   screen = "play";
   playing = true;
   paused = false;
+  const isClimb = selectedExercise === "climb-the-hill";
+  const goal = targetReps(isDemo());
   coach.reset();
+  climbCoach.reset();
+  coach.setGoal(goal);
+  climbCoach.setGoal(goal);
   live.startedAt = Date.now();
   live.angleSum = 0;
   live.angleSamples = 0;
@@ -487,25 +590,25 @@ function showPlay(): void {
   document.body.classList.add("playing");
   mount(`
     <section class="play-screen">
-      ${isDemo() ? `<p class="demo-banner">Practice motion is on. The camera is not being used.</p>` : ""}
+      ${isDemo() ? `<p class="demo-banner">Practice motion is on (demo goal: ${DEMO_MODE_REP_GOAL} reps — real games require ${REP_GOAL} reps to complete).</p>` : ""}
       <header class="play-bar">
         <div class="brand">
           <span class="mark" aria-hidden="true"></span>
           <div>
             <strong>KOAstride</strong>
-            <small>Kick the ball</small>
+            <small>${isClimb ? "Climb the hill" : "Kick the ball"}</small>
           </div>
         </div>
         <button class="btn danger" id="stop-btn" type="button">Stop</button>
       </header>
       <div class="hud">
         <div class="stat"><span>Knee angle</span><strong id="angle-readout" aria-live="polite">—</strong></div>
-        <div class="stat"><span>Kicks</span><strong id="rep-readout">0</strong></div>
+        <div class="stat"><span>${isClimb ? "Steps" : "Kicks"}</span><strong id="rep-readout">0</strong></div>
         <div class="stat"><span>Score</span><strong id="score-readout">0</strong></div>
-        <div class="power"><span>Kick power</span><div class="bar"><div id="power-fill"></div></div></div>
+        <div class="power"><span>${isClimb ? "Squat depth" : "Kick power"}</span><div class="bar"><div id="power-fill"></div></div></div>
       </div>
       <div class="feedback-banner">
-        <p id="feedback" class="feedback" aria-live="polite">Bend your knee to get ready.</p>
+        <p id="feedback" class="feedback" aria-live="polite">${isClimb ? "Stand tall to get ready." : "Bend your knee to get ready."}</p>
       </div>
       <div class="play-grid">
         <div class="stage-wrap">
@@ -532,7 +635,7 @@ function showPlay(): void {
   const stage = document.querySelector<HTMLElement>("#stage");
   if (!stage) return;
   game?.destroy(true);
-  game = startKickGame(stage, coach);
+  game = isClimb ? startClimbGame(stage, climbCoach, targetReps(isDemo())) : startKickGame(stage, coach);
   document.querySelector("#stop-btn")?.addEventListener("click", () => setStopDialog(true));
   document.querySelector("#keep-going")?.addEventListener("click", () => setStopDialog(false));
   document.querySelector("#end-session")?.addEventListener("click", finishPlaying);
@@ -541,7 +644,10 @@ function showPlay(): void {
 
 function setStopDialog(open: boolean): void {
   paused = open;
-  if (!open) coach.resetClock();
+  if (!open) {
+    coach.resetClock();
+    climbCoach.resetClock();
+  }
   const dialog = document.querySelector<HTMLElement>("#stop-dialog");
   if (dialog) dialog.hidden = !open;
   if (open) document.querySelector<HTMLButtonElement>("#keep-going")?.focus();
@@ -549,6 +655,10 @@ function setStopDialog(open: boolean): void {
 }
 
 function finishPlaying(): void {
+  if (autoFinishTimer != null) {
+    clearTimeout(autoFinishTimer);
+    autoFinishTimer = null;
+  }
   playing = false;
   paused = false;
   game?.destroy(true);
@@ -570,16 +680,40 @@ async function showDone(): Promise<void> {
       saveNote = "The summary is below, but this browser could not store it.";
     }
   }
+  const isClimb = record.exercise === "climb-the-hill";
+  const gameName = isClimb ? "Climb the Hill" : "Kick the Ball";
+  const goal = targetReps(isDemo());
+  const completedGoal = record.reps >= goal;
+  const doneTitle = completedGoal
+    ? `🎉 Amazing work! ${gameName} complete!`
+    : `🌟 Well done! ${gameName} — Session complete!`;
+  const doneSubtitle = completedGoal
+    ? isDemo()
+      ? `You completed all ${goal} demo reps! (Real games require ${REP_GOAL} reps to complete.)`
+      : `You completed all ${REP_GOAL} reps! Fantastic effort and consistency today!`
+    : "Every rep counts! Listen to your knee and keep up the steady progress.";
+  const confettiHtml = completedGoal
+    ? `<div class="confetti-burst" aria-hidden="true">${[10, 20, 32, 45, 58, 70, 82, 92]
+        .map(
+          (left, i) =>
+            `<span class="confetti-piece" style="left:${left}%;background:${
+              ["#17806d", "#e89b1e", "#1ea88f", "#d85947"][i % 4]
+            };animation-delay:${i * 70}ms"></span>`,
+        )
+        .join("")}</div>`
+    : "";
   mount(shell(
     `
-    <section class="card stack">
+    <section class="card stack done-card">
+      ${confettiHtml}
       <div class="pill-row">
-        <span class="badge">Kick the Ball</span>
+        <span class="badge">${gameName}</span>
         <span class="badge">Local Session Summary</span>
       </div>
-      <h1 tabindex="-1">Session complete</h1>
+      <h1 tabindex="-1">${doneTitle}</h1>
+      <p>${doneSubtitle}</p>
       <div class="summary">
-        <div class="stat"><span>Kicks</span><strong>${record.reps}</strong></div>
+        <div class="stat"><span>${isClimb ? "Steps" : "Kicks"}</span><strong>${record.reps}</strong></div>
         <div class="stat"><span>Score</span><strong>${record.score}</strong></div>
         <div class="stat"><span>Time</span><strong>${formatDuration(record.durationMs)}</strong></div>
         <div class="stat"><span>Pain before</span><strong>${formatPain(record.painBefore)}</strong></div>
@@ -605,12 +739,12 @@ async function showDone(): Promise<void> {
 }
 
 function buildRecord(): SessionRecord {
-  const view = coach.view();
+  const view = selectedExercise === "climb-the-hill" ? climbCoach.view() : coach.view();
   const endedAt = Date.now();
   const startedAt = live.startedAt ?? endedAt;
   return {
     id: live.id,
-    exercise: "kick-the-ball",
+    exercise: selectedExercise,
     startedAt,
     endedAt,
     reps: view.reps,
@@ -686,7 +820,7 @@ function updateLiveReadouts(frame: PoseFrame): void {
     }
   }
 
-  const view = coach.view();
+  const view = selectedExercise === "climb-the-hill" ? climbCoach.view() : coach.view();
   const reps = document.querySelector("#rep-readout");
   const score = document.querySelector("#score-readout");
   const feedback = document.querySelector("#feedback");
@@ -732,7 +866,8 @@ function updateAutoStartUI(steady: boolean, progress: number): void {
   }
 
   const remaining = Math.max(1, Math.ceil(((1 - progress) * AUTO_START_MS) / 1000));
-  text.textContent = `Pose ready! Starting Kick the Ball in ${remaining}…`;
+  const gameTitle = selectedExercise === "climb-the-hill" ? "Climb the Hill" : "Kick the Ball";
+  text.textContent = `Pose ready! Starting ${gameTitle} in ${remaining}…`;
   fill.style.width = `${Math.round(Math.min(1, Math.max(0, progress)) * 100)}%`;
 }
 
