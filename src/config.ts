@@ -56,6 +56,14 @@ export const STAND_ANGLE = 162;
 export const SQUAT_ANGLE = 128;
 export const SQUAT_MARGIN = 10;
 
+/**
+ * Demonstration thresholds for Open the Gate (heel slides / knee flexion).
+ * Placeholder values pending physiotherapy domain expert review.
+ */
+export const GATE_START_ANGLE = 155;
+export const GATE_FLEX_ANGLE = 105;
+export const GATE_MARGIN = 10;
+
 export const POSE_LANDMARKS = {
   leftHip: 23,
   leftKnee: 25,
