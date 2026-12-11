@@ -1,4 +1,5 @@
 import {
+  BOAT_STAND_MIN,
   DEMO_MODE_REP_GOAL,
   EXTENDED_ANGLE,
   FLEXED_ANGLE,
@@ -10,6 +11,8 @@ import {
 } from "../config";
 import { ClimbHillCoach } from "../exercise/climbHill";
 import { KneeExtensionCoach } from "../exercise/kneeExtension";
+import { SteadyBoatCoach } from "../exercise/steadyBoat";
+import { startBoatGame } from "../game/boatGame";
 import { setClimbAngle, startClimbGame } from "../game/climbGame";
 import { setKickAngle, startKickGame } from "../game/kickGame";
 import { PoseTracker, type PreferredSide } from "../pose/PoseTracker";
@@ -20,6 +23,7 @@ import type { ExerciseId, PoseFrame, SessionRecord } from "../types";
 const tracker = new PoseTracker();
 const coach = new KneeExtensionCoach();
 const climbCoach = new ClimbHillCoach();
+const boatCoach = new SteadyBoatCoach();
 
 const AUTO_START_MS = 3000;
 
@@ -53,13 +57,19 @@ export function startApp(): void {
   tracker.onFrame = (frame) => {
     if (playing && !paused) {
       if (selectedExercise === "climb-the-hill") climbCoach.tick(frame, performance.now());
+      else if (selectedExercise === "steady-the-boat") boatCoach.tick(frame, performance.now());
       else coach.tick(frame, performance.now());
       if (frame.angle != null && frame.confidence >= MIN_LANDMARK_VISIBILITY && live.startedAt) {
         live.angleSum += frame.angle;
         live.angleSamples += 1;
         live.peakAngle = live.peakAngle == null ? frame.angle : Math.max(live.peakAngle, frame.angle);
       }
-      const activeReps = selectedExercise === "climb-the-hill" ? climbCoach.view().reps : coach.view().reps;
+      const activeReps =
+        selectedExercise === "climb-the-hill"
+          ? climbCoach.view().reps
+          : selectedExercise === "steady-the-boat"
+            ? boatCoach.view().reps
+            : coach.view().reps;
       if (activeReps >= targetReps(isDemo()) && autoFinishTimer == null) {
         autoFinishTimer = window.setTimeout(() => {
           autoFinishTimer = null;
@@ -141,6 +151,19 @@ function shell(body: string, step: 1 | 2 | 3 | "after" | ""): string {
 }
 
 function renderHeroArt(exercise: ExerciseId): string {
+  if (exercise === "steady-the-boat") {
+    return `
+      <svg viewBox="0 0 400 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="400" height="220" rx="20" fill="#E3F5EE"/>
+        <circle cx="332" cy="54" r="24" fill="#F6D57A"/>
+        <path d="M0 156H400V220H0V156Z" fill="#5DA9B8"/>
+        <path d="M130 144H270L252 172H148L130 144Z" fill="#C8844C"/>
+        <line x1="200" y1="144" x2="200" y2="62" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+        <polygon points="203,65 256,126 203,132" fill="#17806D"/>
+        <polygon points="197,74 156,124 197,130" fill="#F6D57A"/>
+      </svg>
+    `;
+  }
   if (exercise === "climb-the-hill") {
     return `
       <svg viewBox="0 0 400 220" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -231,6 +254,13 @@ async function showWelcome(): Promise<void> {
                 <small>Mini-squat or sit-to-stand</small>
               </div>
               <span class="game-tag">Game 2</span>
+            </button>
+            <button class="game-card" type="button" data-exercise="steady-the-boat" aria-pressed="${selectedExercise === "steady-the-boat"}">
+              <div>
+                <strong>Steady the Boat</strong>
+                <small>Single-leg balance</small>
+              </div>
+              <span class="game-tag">Game 4</span>
             </button>
           </div>
         </div>
@@ -392,6 +422,7 @@ function showInstructions(): void {
   screen = "instructions";
   const preferred = tracker.getPreferredSide();
   const isClimb = selectedExercise === "climb-the-hill";
+  const isBoat = selectedExercise === "steady-the-boat";
   const stepsHtml = isClimb
     ? `
         <li><span class="step-num">1</span><span>Turn on your camera next, then stand sideways about two metres back.</span></li>
@@ -400,7 +431,15 @@ function showInstructions(): void {
         <li><span class="step-num">4</span><span>Stand back up smoothly to climb one step up the hill.</span></li>
         <li><span class="step-num">5</span><span>Once your pose is steady on the next screen, the game starts automatically in 3s.</span></li>
       `
-    : `
+    : isBoat
+      ? `
+        <li><span class="step-num">1</span><span>Turn on your camera next, then stand sideways about two metres back near a sturdy chair.</span></li>
+        <li><span class="step-num">2</span><span>Stand tall on your supporting leg (≥ ${BOAT_STAND_MIN}°).</span></li>
+        <li><span class="step-num">3</span><span>Keep your balance steady for 3 seconds to level the boat.</span></li>
+        <li><span class="step-num">4</span><span>Each steady 3-second hold earns points. Rest whenever you need.</span></li>
+        <li><span class="step-num">5</span><span>Once your pose is steady on the next screen, the game starts automatically in 3s.</span></li>
+      `
+      : `
         <li><span class="step-num">1</span><span>Turn on your camera next, then sit sideways about two metres back.</span></li>
         <li><span class="step-num">2</span><span>Start with your knee comfortably bent (≤ ${FLEXED_ANGLE}°).</span></li>
         <li><span class="step-num">3</span><span>Straighten your knee toward the ball (≥ ${EXTENDED_ANGLE}°).</span></li>
@@ -410,11 +449,13 @@ function showInstructions(): void {
   mount(shell(
     `
     <section class="card stack">
-      <h1 tabindex="-1">${isClimb ? "How to play: Climb the hill" : "How to play: Kick the ball"}</h1>
+      <h1 tabindex="-1">${isClimb ? "How to play: Climb the hill" : isBoat ? "How to play: Steady the boat" : "How to play: Kick the ball"}</h1>
       <p>${
         isClimb
           ? "Read these steps before you step back. This round uses a gentle mini-squat or sit-to-stand — each rep moves your hiker uphill."
-          : "Read these steps before you step back to your chair. This round uses a seated knee extension — the character's leg follows your knee."
+          : isBoat
+            ? "Read these steps before you step back. This round uses single-leg balance — holding steady keeps the boat level."
+            : "Read these steps before you step back to your chair. This round uses a seated knee extension — the character's leg follows your knee."
       }</p>
       <ol class="steps-grid">
         ${stepsHtml}
@@ -578,11 +619,14 @@ function showPlay(): void {
   playing = true;
   paused = false;
   const isClimb = selectedExercise === "climb-the-hill";
+  const isBoat = selectedExercise === "steady-the-boat";
   const goal = targetReps(isDemo());
   coach.reset();
   climbCoach.reset();
+  boatCoach.reset();
   coach.setGoal(goal);
   climbCoach.setGoal(goal);
+  boatCoach.setGoal(goal);
   live.startedAt = Date.now();
   live.angleSum = 0;
   live.angleSamples = 0;
@@ -596,19 +640,19 @@ function showPlay(): void {
           <span class="mark" aria-hidden="true"></span>
           <div>
             <strong>KOAstride</strong>
-            <small>${isClimb ? "Climb the hill" : "Kick the ball"}</small>
+            <small>${isClimb ? "Climb the hill" : isBoat ? "Steady the boat" : "Kick the ball"}</small>
           </div>
         </div>
         <button class="btn danger" id="stop-btn" type="button">Stop</button>
       </header>
       <div class="hud">
         <div class="stat"><span>Knee angle</span><strong id="angle-readout" aria-live="polite">—</strong></div>
-        <div class="stat"><span>${isClimb ? "Steps" : "Kicks"}</span><strong id="rep-readout">0</strong></div>
+        <div class="stat"><span>${isClimb ? "Steps" : isBoat ? "Holds" : "Kicks"}</span><strong id="rep-readout">0</strong></div>
         <div class="stat"><span>Score</span><strong id="score-readout">0</strong></div>
-        <div class="power"><span>${isClimb ? "Squat depth" : "Kick power"}</span><div class="bar"><div id="power-fill"></div></div></div>
+        <div class="power"><span>${isClimb ? "Squat depth" : isBoat ? "Balance" : "Kick power"}</span><div class="bar"><div id="power-fill"></div></div></div>
       </div>
       <div class="feedback-banner">
-        <p id="feedback" class="feedback" aria-live="polite">${isClimb ? "Stand tall to get ready." : "Bend your knee to get ready."}</p>
+        <p id="feedback" class="feedback" aria-live="polite">${isClimb ? "Stand tall to get ready." : isBoat ? "Stand tall to steady the boat." : "Bend your knee to get ready."}</p>
       </div>
       <div class="play-grid">
         <div class="stage-wrap">
@@ -635,7 +679,11 @@ function showPlay(): void {
   const stage = document.querySelector<HTMLElement>("#stage");
   if (!stage) return;
   game?.destroy(true);
-  game = isClimb ? startClimbGame(stage, climbCoach, targetReps(isDemo())) : startKickGame(stage, coach);
+  game = isClimb
+    ? startClimbGame(stage, climbCoach, targetReps(isDemo()))
+    : isBoat
+      ? startBoatGame(stage, boatCoach)
+      : startKickGame(stage, coach);
   document.querySelector("#stop-btn")?.addEventListener("click", () => setStopDialog(true));
   document.querySelector("#keep-going")?.addEventListener("click", () => setStopDialog(false));
   document.querySelector("#end-session")?.addEventListener("click", finishPlaying);
@@ -647,6 +695,7 @@ function setStopDialog(open: boolean): void {
   if (!open) {
     coach.resetClock();
     climbCoach.resetClock();
+    boatCoach.resetClock();
   }
   const dialog = document.querySelector<HTMLElement>("#stop-dialog");
   if (dialog) dialog.hidden = !open;
@@ -681,7 +730,8 @@ async function showDone(): Promise<void> {
     }
   }
   const isClimb = record.exercise === "climb-the-hill";
-  const gameName = isClimb ? "Climb the Hill" : "Kick the Ball";
+  const isBoat = record.exercise === "steady-the-boat";
+  const gameName = isClimb ? "Climb the Hill" : isBoat ? "Steady the Boat" : "Kick the Ball";
   const goal = targetReps(isDemo());
   const completedGoal = record.reps >= goal;
   const doneTitle = completedGoal
@@ -709,7 +759,7 @@ async function showDone(): Promise<void> {
       <h1 tabindex="-1">${doneTitle}</h1>
       <p>${doneSubtitle}</p>
       <div class="summary">
-        <div class="stat"><span>${isClimb ? "Steps" : "Kicks"}</span><strong>${record.reps}</strong></div>
+        <div class="stat"><span>${isClimb ? "Steps" : isBoat ? "Holds" : "Kicks"}</span><strong>${record.reps}</strong></div>
         <div class="stat"><span>Score</span><strong>${record.score}</strong></div>
         <div class="stat"><span>Time</span><strong>${formatDuration(record.durationMs)}</strong></div>
         <div class="stat"><span>Pain before</span><strong>${formatPain(record.painBefore)}</strong></div>
@@ -735,7 +785,12 @@ async function showDone(): Promise<void> {
 }
 
 function buildRecord(): SessionRecord {
-  const view = selectedExercise === "climb-the-hill" ? climbCoach.view() : coach.view();
+  const view =
+    selectedExercise === "climb-the-hill"
+      ? climbCoach.view()
+      : selectedExercise === "steady-the-boat"
+        ? boatCoach.view()
+        : coach.view();
   const endedAt = Date.now();
   const startedAt = live.startedAt ?? endedAt;
   return {
@@ -816,7 +871,12 @@ function updateLiveReadouts(frame: PoseFrame): void {
     }
   }
 
-  const view = selectedExercise === "climb-the-hill" ? climbCoach.view() : coach.view();
+  const view =
+    selectedExercise === "climb-the-hill"
+      ? climbCoach.view()
+      : selectedExercise === "steady-the-boat"
+        ? boatCoach.view()
+        : coach.view();
   const reps = document.querySelector("#rep-readout");
   const score = document.querySelector("#score-readout");
   const feedback = document.querySelector("#feedback");
@@ -862,7 +922,12 @@ function updateAutoStartUI(steady: boolean, progress: number): void {
   }
 
   const remaining = Math.max(1, Math.ceil(((1 - progress) * AUTO_START_MS) / 1000));
-  const gameTitle = selectedExercise === "climb-the-hill" ? "Climb the Hill" : "Kick the Ball";
+  const gameTitle =
+    selectedExercise === "climb-the-hill"
+      ? "Climb the Hill"
+      : selectedExercise === "steady-the-boat"
+        ? "Steady the Boat"
+        : "Kick the Ball";
   text.textContent = `Pose ready! Starting ${gameTitle} in ${remaining}…`;
   fill.style.width = `${Math.round(Math.min(1, Math.max(0, progress)) * 100)}%`;
 }
