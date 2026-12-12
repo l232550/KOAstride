@@ -26,7 +26,7 @@ Add `?demo=1` to drive the game with a sample leg instead of a camera. That path
 3. **Climb the Hill** — *Mini-squat or sit-to-stand*
    - Start standing tall (`≥ 162°`), bend gently into a mini-squat (`≤ 128°`), and stand back up to climb uphill.
 4. **Steady the Boat** — *Single-leg balance*
-   - Stand tall on your supporting leg (`≥ 158°`) and hold steady for 3 seconds to keep the boat level.
+   - Stand tall on your supporting leg (`≥ 158°`), bend the other knee behind you (`≤ 125°`, with or without chair support), and hold steady for **30 seconds** per rep.
 
 Each game completes automatically at **20 repetitions** (or **5 repetitions** in `?demo=1` demo mode) and opens an encouraging session summary.
 

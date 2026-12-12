@@ -1,4 +1,5 @@
 import {
+  BOAT_BENT_MAX,
   BOAT_HOLD_MS,
   BOAT_STAND_MIN,
   MIN_LANDMARK_VISIBILITY,
@@ -89,8 +90,14 @@ export class SteadyBoatCoach {
 
     let singleLeg = false;
     if (leftOk && rightOk && left && right) {
-      const leftSupport = left.angle >= BOAT_STAND_MIN && (right.angle <= 145 || right.ankle.y < left.ankle.y - 0.04);
-      const rightSupport = right.angle >= BOAT_STAND_MIN && (left.angle <= 145 || left.ankle.y < right.ankle.y - 0.04);
+      const leftSupport =
+        left.angle >= BOAT_STAND_MIN &&
+        right.angle <= BOAT_BENT_MAX &&
+        right.ankle.y < left.ankle.y - 0.04;
+      const rightSupport =
+        right.angle >= BOAT_STAND_MIN &&
+        left.angle <= BOAT_BENT_MAX &&
+        left.ankle.y < right.ankle.y - 0.04;
       singleLeg = leftSupport || rightSupport;
     }
 
@@ -100,8 +107,8 @@ export class SteadyBoatCoach {
       this.power = Math.min(1, this.holdMs / BOAT_HOLD_MS);
       this.say(
         leftOk && rightOk
-          ? "Lift one foot off the floor to balance on one leg."
-          : "Face the camera so both legs are visible, then lift one foot.",
+          ? "Bend one knee behind you and balance on the other leg."
+          : "Stand so both legs are visible, then bend one knee behind you.",
         now,
       );
       return;
@@ -114,7 +121,8 @@ export class SteadyBoatCoach {
       this.completeRep(now);
       return;
     }
-    this.say("Hold steady! Keep the boat level…", now);
+    const secondsLeft = Math.max(1, Math.ceil((BOAT_HOLD_MS - this.holdMs) / 1000));
+    this.say(`Hold steady! ${secondsLeft}s left to steady the boat…`, now);
   }
 
   view(): BoatView {

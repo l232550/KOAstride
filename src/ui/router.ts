@@ -585,10 +585,10 @@ function showInstructions(): void {
       `
     : isBoat
       ? `
-        <li><span class="step-num">1</span><span>Turn on your camera next, then stand sideways about two metres back near a sturdy chair.</span></li>
-        <li><span class="step-num">2</span><span>Stand tall on your supporting leg (≥ ${BOAT_STAND_MIN}°).</span></li>
-        <li><span class="step-num">3</span><span>Keep your balance steady for 3 seconds to level the boat.</span></li>
-        <li><span class="step-num">4</span><span>Each steady 3-second hold earns points. Rest whenever you need.</span></li>
+        <li><span class="step-num">1</span><span>Turn on your camera next, then stand about two metres back (with or without chair support).</span></li>
+        <li><span class="step-num">2</span><span>Stand tall on your supporting leg (≥ ${BOAT_STAND_MIN}°) and bend the other knee behind you.</span></li>
+        <li><span class="step-num">3</span><span>Hold your balance steady for 30 seconds to level the boat.</span></li>
+        <li><span class="step-num">4</span><span>Each steady 30-second hold earns points. Rest whenever you need.</span></li>
         <li><span class="step-num">5</span><span>Once your pose is steady on the next screen, the game starts automatically in 3s.</span></li>
       `
       : isGate
