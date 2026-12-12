@@ -25,20 +25,22 @@ Add `?demo=1` to drive the game with a sample leg instead of a camera. That path
    - Bend your knee (`≤ 115°`), straighten (`≥ 155°`), hold briefly to charge kick power, and bend back down to kick.
 3. **Climb the Hill** — *Mini-squat or sit-to-stand*
    - Start standing tall (`≥ 162°`), bend gently into a mini-squat (`≤ 128°`), and stand back up to climb uphill.
+4. **Steady the Boat** — *Single-leg balance*
+   - Stand tall on your supporting leg (`≥ 158°`) and hold steady for 3 seconds to keep the boat level.
 
 Each game completes automatically at **20 repetitions** (or **5 repetitions** in `?demo=1` demo mode) and opens an encouraging session summary.
 
 ## What this version includes
 
-- Welcome, exercise selector (**Kick the Ball**, **Climb the Hill**, and **Open the Gate**), pain check-in, guide, and hands-free camera setup
+- Welcome, exercise selector (**Kick the Ball** and **Climb the Hill**), pain check-in, guide, and hands-free camera setup
 - Local pose tracking with hip, knee, and ankle landmarks (`Auto` / `Left` / `Right` leg selection)
-- A 2D knee-angle estimate and repetition counters for seated knee extension, mini-squat, and heel-slide knee flexion
-- Three playable games: **Kick the Ball**, **Climb the Hill**, and **Open the Gate**
+- A 2D knee-angle estimate and repetition counters for seated knee extension and mini-squat / sit-to-stand
+- Two playable games: **Kick the Ball** and **Climb the Hill**
 - Automatic session completion at **20 repetitions** (with an option to stop anytime) and an encouraging summary stored in IndexedDB on this computer
 
 ## What is intentionally not in yet
 
-Steady the Boat, the cognitive tasks, and adaptive progression wait until this tracking loop is reliable. Movement targets in `src/config.ts` are demonstration settings for the prototype. They are not a physiotherapy prescription.
+Open the Gate, Steady the Boat, the cognitive tasks, and adaptive progression wait until this tracking loop is reliable. Movement targets in `src/config.ts` are demonstration settings for the prototype. They are not a physiotherapy prescription.
 
 ## Stack
 

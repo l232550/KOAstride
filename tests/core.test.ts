@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { jointAngleDegrees, legChain } from "../src/pose/geometry.ts";
 import { ClimbHillCoach } from "../src/exercise/climbHill.ts";
 import { KneeExtensionCoach } from "../src/exercise/kneeExtension.ts";
-import { OpenGateCoach } from "../src/exercise/openGate.ts";
+import { SteadyBoatCoach } from "../src/exercise/steadyBoat.ts";
 import type { PoseFrame } from "../src/types.ts";
 
 function makeFrame(angle: number | null, confidence = 0.95): PoseFrame {
@@ -122,19 +122,16 @@ test("ClimbHillCoach counts a stand -> mini-squat -> stand rep", () => {
   assert.equal(climb.view().phase, "ready");
 });
 
-test("OpenGateCoach counts an extend -> flex -> extend rep", () => {
-  const gate = new OpenGateCoach();
-  gate.tick(makeFrame(160), 1000);
-  assert.equal(gate.view().phase, "ready");
+test("SteadyBoatCoach counts a 3-second balance hold", () => {
+  const boat = new SteadyBoatCoach();
+  let t = 1000;
+  boat.tick(makeFrame(165), t);
+  assert.equal(boat.view().phase, "balancing");
 
-  gate.tick(makeFrame(130), 1050);
-  assert.equal(gate.view().phase, "flexing");
-
-  gate.tick(makeFrame(100), 1100);
-  assert.equal(gate.view().phase, "gate-open");
-
-  gate.tick(makeFrame(160), 1150);
-  assert.equal(gate.view().reps, 1);
-  assert.equal(gate.view().score, 15);
-  assert.equal(gate.view().phase, "ready");
+  for (let i = 0; i < 30; i += 1) {
+    t += 100;
+    boat.tick(makeFrame(165), t);
+  }
+  assert.equal(boat.view().reps, 1);
+  assert.equal(boat.view().score, 15);
 });
