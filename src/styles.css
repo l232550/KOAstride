@@ -125,6 +125,28 @@ p {
   flex-wrap: wrap;
 }
 
+.circle-btn {
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--teal-dark);
+  font-size: 1.15rem;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: all 150ms var(--ease);
+}
+
+.circle-btn:hover {
+  border-color: var(--teal);
+  background: var(--mint);
+  transform: translateY(-1px);
+}
+
 .pixel-intro {
   position: relative;
   min-height: 100vh;
