@@ -61,8 +61,8 @@ export const SQUAT_MARGIN = 10;
  * Placeholder values pending physiotherapy domain expert review.
  */
 export const BOAT_STAND_MIN = 158;
-export const BOAT_BENT_MAX = 125;
-export const BOAT_HOLD_MS = 30000;
+export const BOAT_BENT_MAX = 148;
+export const BOAT_HOLD_MS = 10000;
 
 export const GATE_START_ANGLE = 155;
 export const GATE_FLEX_ANGLE = 105;

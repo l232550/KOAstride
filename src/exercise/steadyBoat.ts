@@ -92,12 +92,10 @@ export class SteadyBoatCoach {
     if (leftOk && rightOk && left && right) {
       const leftSupport =
         left.angle >= BOAT_STAND_MIN &&
-        right.angle <= BOAT_BENT_MAX &&
-        right.ankle.y < left.ankle.y - 0.04;
+        (right.angle <= BOAT_BENT_MAX || right.ankle.y < left.ankle.y - 0.03);
       const rightSupport =
         right.angle >= BOAT_STAND_MIN &&
-        left.angle <= BOAT_BENT_MAX &&
-        left.ankle.y < right.ankle.y - 0.04;
+        (left.angle <= BOAT_BENT_MAX || left.ankle.y < right.ankle.y - 0.03);
       singleLeg = leftSupport || rightSupport;
     }
 
