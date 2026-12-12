@@ -482,6 +482,7 @@ function begin(): void {
   unlockAudio();
   resetLiveSession();
   const goal = targetReps(isDemo());
+  tracker.setDemoExercise(selectedExercise);
   lastRepCount = 0;
   coach.reset();
   climbCoach.reset();
@@ -783,6 +784,7 @@ function showPlay(): void {
   const isBoat = selectedExercise === "steady-the-boat";
   const isGate = selectedExercise === "open-the-gate";
   const goal = targetReps(isDemo());
+  tracker.setDemoExercise(selectedExercise);
   lastRepCount = 0;
   coach.reset();
   climbCoach.reset();

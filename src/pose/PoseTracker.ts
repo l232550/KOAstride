@@ -10,7 +10,7 @@ import {
   POSE_LANDMARKS,
   WASM_URL,
 } from "../config";
-import type { Landmark, LegReading, LegSide, PoseFrame } from "../types";
+import type { ExerciseId, Landmark, LegReading, LegSide, PoseFrame } from "../types";
 import { drawPose } from "./draw";
 import { jointAngleDegrees, legChain } from "./geometry";
 
@@ -40,6 +40,7 @@ export class PoseTracker {
   private spikeCount = 0;
   private lockedSide: LegSide | null = null;
   private preferredSide: PreferredSide = "auto";
+  private demoExercise: ExerciseId = "open-the-gate";
   private latest: PoseFrame = emptyFrame();
   private preparePromise: Promise<void> | null = null;
 
@@ -69,6 +70,10 @@ export class PoseTracker {
     this.smoothed = null;
     this.smoothSide = null;
     this.spikeCount = 0;
+  }
+
+  setDemoExercise(exercise: ExerciseId): void {
+    this.demoExercise = exercise;
   }
 
   getPreferredSide(): PreferredSide {
@@ -313,6 +318,38 @@ export class PoseTracker {
   }
 
   private demoFrame(now: number): PoseFrame {
+    const width = 640;
+    const height = 360;
+    const mark = (point: { x: number; y: number }): Landmark => ({
+      x: point.x / width,
+      y: point.y / height,
+      visibility: 0.99,
+    });
+
+    if (this.demoExercise === "steady-the-boat") {
+      // Standing single-leg balance: right leg straight down, left leg thigh down + shin bent 90° backward
+      const hipPos = { x: 320, y: 80 };
+      const standChain = legChain(hipPos, Math.PI / 2, 110, 174, 115);
+      const bentChain = legChain(hipPos, Math.PI / 2, 110, 92, 115);
+      const makeReading = (side: LegSide, chain: { knee: { x: number; y: number }; ankle: { x: number; y: number } }, fallback: number): LegReading => {
+        const hipL = mark(hipPos);
+        const kneeL = mark(chain.knee);
+        const ankleL = mark(chain.ankle);
+        const angle =
+          jointAngleDegrees(
+            { x: hipL.x * width, y: hipL.y * height },
+            { x: kneeL.x * width, y: kneeL.y * height },
+            { x: ankleL.x * width, y: ankleL.y * height },
+          ) ?? fallback;
+        return { side, angle, confidence: 0.99, hip: hipL, knee: kneeL, ankle: ankleL };
+      };
+      return this.chooseFrame(
+        makeReading("left", bentChain, 92),
+        makeReading("right", standChain, 174),
+        now,
+      );
+    }
+
     const cycle = 5200;
     const progress = (now % cycle) / cycle;
     let requested = 105;
@@ -323,13 +360,6 @@ export class PoseTracker {
 
     const hip = { x: 220, y: 150 };
     const chain = legChain(hip, 0.45, 110, requested, 120);
-    const width = 640;
-    const height = 360;
-    const mark = (point: { x: number; y: number }): Landmark => ({
-      x: point.x / width,
-      y: point.y / height,
-      visibility: 0.99,
-    });
     const hipL = mark(hip);
     const kneeL = mark(chain.knee);
     const ankleL = mark(chain.ankle);
