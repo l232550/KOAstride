@@ -32,15 +32,16 @@ Each game completes automatically at **20 repetitions** (or **5 repetitions** in
 
 ## What this version includes
 
-- Welcome, exercise selector (**Kick the Ball** and **Climb the Hill**), pain check-in, guide, and hands-free camera setup
+- Welcome intro screen, exercise selector (**Open the Gate**, **Kick the Ball**, **Climb the Hill**, and **Steady the Boat**), pain check-in, guide, hands-free camera setup, and **About** dialog
+- Gentle Web Audio sound effects (welcome chime, rep chimes, victory fanfare, and party-popper summary sound)
 - Local pose tracking with hip, knee, and ankle landmarks (`Auto` / `Left` / `Right` leg selection)
-- A 2D knee-angle estimate and repetition counters for seated knee extension and mini-squat / sit-to-stand
-- Two playable games: **Kick the Ball** and **Climb the Hill**
+- A 2D knee-angle estimate and repetition counters for all four exercises
+- Four playable games: **Open the Gate**, **Kick the Ball**, **Climb the Hill**, and **Steady the Boat**
 - Automatic session completion at **20 repetitions** (with an option to stop anytime) and an encouraging summary stored in IndexedDB on this computer
 
 ## What is intentionally not in yet
 
-Open the Gate, Steady the Boat, the cognitive tasks, and adaptive progression wait until this tracking loop is reliable. Movement targets in `src/config.ts` are demonstration settings for the prototype. They are not a physiotherapy prescription.
+The cognitive tasks and adaptive progression wait until this tracking loop is reliable. Movement targets in `src/config.ts` are demonstration settings for the prototype. They are not a physiotherapy prescription.
 
 ## Stack
 
