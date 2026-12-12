@@ -201,18 +201,45 @@ function showIntro(): void {
   playing = false;
   document.body.classList.remove("playing");
   mount(`
-    <div class="page intro-page">
-      <section class="card stack intro-card">
-        <div class="intro-logo">
+    <div class="intro-split">
+      <section class="intro-left">
+        <div class="intro-brand">
           <span class="mark intro-mark" aria-hidden="true"></span>
+          <span>KOAstride</span>
         </div>
-        <p class="eyebrow">Physiotherapy Exergame</p>
-        <h1 tabindex="-1">Welcome to KOAstride</h1>
-        <p>Move. Think. Progress. An affordable, browser-based knee rehabilitation game combining guided exercises with interactive challenges.</p>
-        <div class="actions intro-actions">
-          <button class="btn" id="enter-app" type="button">Enter KOAstride</button>
+        <div class="intro-copy">
+          <p class="intro-eyebrow">Physiotherapy Exergame</p>
+          <h1 tabindex="-1">Move. Think. Progress.</h1>
+          <p>An affordable, webcam-guided knee rehabilitation game that blends gentle physical exercises with engaging cognitive challenges — right from home.</p>
+          <div class="actions">
+            <button class="btn intro-cta" id="enter-app" type="button">Start Your Journey</button>
+          </div>
         </div>
+        <p class="intro-foot">Designed for comfort, clarity, and steady daily progress.</p>
       </section>
+      <aside class="intro-right" aria-hidden="true">
+        <div class="intro-feature">
+          <span class="intro-icon">🎯</span>
+          <div>
+            <strong>4 Guided Game Levels</strong>
+            <p>Open the Gate, Kick the Ball, Climb the Hill, and Steady the Boat.</p>
+          </div>
+        </div>
+        <div class="intro-feature">
+          <span class="intro-icon">🧠</span>
+          <div>
+            <strong>Cognitive Challenges</strong>
+            <p>Built to pair movement with memory, attention, and rule-following.</p>
+          </div>
+        </div>
+        <div class="intro-feature">
+          <span class="intro-icon">📈</span>
+          <div>
+            <strong>Track Your Progress</strong>
+            <p>Clear knee-angle feedback, rep goals, and local session summaries.</p>
+          </div>
+        </div>
+      </aside>
     </div>
   `);
   playWelcomeSound();
