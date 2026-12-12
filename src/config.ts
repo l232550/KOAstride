@@ -12,7 +12,7 @@
 
 export const MEDIAPIPE_VERSION = "0.10.21";
 
-export const WASM_URL = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MEDIAPIPE_VERSION}/wasm`;
+export const WASM_URL = "/wasm";
 
 export const MODEL_URL =
   "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
