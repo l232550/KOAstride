@@ -208,16 +208,12 @@ function showIntro(): void {
         <div class="pixel-cloud c2"></div>
       </div>
 
-      <header class="pixel-top">
-        <div class="pixel-logo">
-          <span class="mark pixel-mark" aria-hidden="true"></span>
-          <span>KOAstride</span>
-        </div>
-      </header>
-
       <main class="pixel-center">
-        <p class="pixel-sub">PHYSIOTHERAPY EXERGAME</p>
-        <h1 class="pixel-title" tabindex="-1">Move. Think. Progress.</h1>
+        <div class="pixel-brand-hero">
+          <span class="mark pixel-hero-mark" aria-hidden="true"></span>
+          <h1 class="pixel-brand-title" tabindex="-1">KOAstride</h1>
+        </div>
+        <p class="pixel-tagline">Move. Think. Progress.</p>
         <p class="pixel-desc">Guided knee rehabilitation meets 2D adventure — right from your webcam.</p>
         <button class="pixel-start-btn" id="enter-app" type="button">▶ START</button>
       </main>
@@ -245,7 +241,6 @@ function showIntro(): void {
           <rect x="215" y="46" width="11" height="5" fill="#e05344"/>
           <rect x="218" y="47" width="2" height="2" fill="#ffffff"/>
         </svg>
-        <div class="pixel-ball" aria-hidden="true"></div>
       </div>
     </div>
   `);
