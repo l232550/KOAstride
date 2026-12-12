@@ -162,7 +162,7 @@ function shell(body: string, step: 1 | 2 | 3 | "after" | ""): string {
         </button>
         <div class="top-right">
           ${renderStepper(step)}
-          ${step === "" ? `<button class="chip" id="about-btn" type="button">About</button>` : ""}
+          ${step === "" ? `<button class="circle-btn" id="contact-btn" type="button" aria-label="Contact" title="Contact">✉</button>` : ""}
         </div>
       </header>
       ${isDemo() ? `<p class="demo-banner">Practice motion is on (demo goal: ${DEMO_MODE_REP_GOAL} reps — real games require ${REP_GOAL} reps to complete).</p>` : ""}
@@ -178,22 +178,45 @@ function shell(body: string, step: 1 | 2 | 3 | "after" | ""): string {
           </div>
         </div>
       </div>
+      <div id="contact-dialog" class="dialog-back" hidden>
+        <div class="dialog stack" role="dialog" aria-modal="true" aria-labelledby="contact-title">
+          <h2 id="contact-title">Contact</h2>
+          <div class="stack-sm">
+            <strong>Connect with the developer &lt;3</strong>
+            <p class="note">LinkedIn: <a href="https://www.linkedin.com/in/tooba-nadeem/" target="_blank" rel="noreferrer">linkedin.com/in/tooba-nadeem</a></p>
+            <p class="note">GitHub: <a href="https://github.com/l232550" target="_blank" rel="noreferrer">github.com/l232550</a></p>
+          </div>
+          <div class="stack-sm">
+            <strong>Contact the domain expert :D</strong>
+            <p class="note">Dr. Ahmed Saffee Ali</p>
+            <p class="note">LinkedIn: <a href="https://www.linkedin.com/in/ahmed-saffee-ali-6386b6205/" target="_blank" rel="noreferrer">linkedin.com/in/ahmed-saffee-ali-6386b6205</a></p>
+          </div>
+          <div class="actions">
+            <button class="btn" id="contact-close" type="button">Close</button>
+          </div>
+        </div>
+      </div>
     </div>
   `;
 }
 
 function bindAboutDialog(): void {
-  const dialog = document.querySelector<HTMLElement>("#about-dialog");
-  const open = (): void => {
-    if (dialog) dialog.hidden = false;
+  const about = document.querySelector<HTMLElement>("#about-dialog");
+  const contact = document.querySelector<HTMLElement>("#contact-dialog");
+  document.querySelector("#brand-about")?.addEventListener("click", () => {
+    if (about) about.hidden = false;
     document.querySelector<HTMLButtonElement>("#about-close")?.focus();
-  };
-  const close = (): void => {
-    if (dialog) dialog.hidden = true;
-  };
-  document.querySelector("#brand-about")?.addEventListener("click", open);
-  document.querySelector("#about-btn")?.addEventListener("click", open);
-  document.querySelector("#about-close")?.addEventListener("click", close);
+  });
+  document.querySelector("#about-close")?.addEventListener("click", () => {
+    if (about) about.hidden = true;
+  });
+  document.querySelector("#contact-btn")?.addEventListener("click", () => {
+    if (contact) contact.hidden = false;
+    document.querySelector<HTMLButtonElement>("#contact-close")?.focus();
+  });
+  document.querySelector("#contact-close")?.addEventListener("click", () => {
+    if (contact) contact.hidden = true;
+  });
 }
 
 function showIntro(): void {
