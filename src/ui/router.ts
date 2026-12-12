@@ -1,4 +1,4 @@
-import { playPartyPopperSound, playRepSound, playVictorySound, unlockAudio } from "../audio/sounds";
+import { playPartyPopperSound, playRepSound, playVictorySound, playWelcomeSound, unlockAudio } from "../audio/sounds";
 import {
   BOAT_STAND_MIN,
   DEMO_MODE_REP_GOAL,
@@ -112,7 +112,7 @@ export function startApp(): void {
       setStatus(modelWarning);
     });
   }
-  void showWelcome();
+  showIntro();
 }
 
 function isDemo(): boolean {
@@ -153,19 +153,75 @@ function shell(body: string, step: 1 | 2 | 3 | "after" | ""): string {
   return `
     <div class="page">
       <header class="top">
-        <div class="brand">
+        <button class="brand brand-btn" id="brand-about" type="button" title="About KOAstride">
           <span class="mark" aria-hidden="true"></span>
-          <div>
+          <span>
             <strong>KOAstride</strong>
             <small>Move. Think. Progress.</small>
-          </div>
+          </span>
+        </button>
+        <div class="top-right">
+          ${renderStepper(step)}
+          ${step === "" ? `<button class="chip" id="about-btn" type="button">About</button>` : ""}
         </div>
-        ${renderStepper(step)}
       </header>
       ${isDemo() ? `<p class="demo-banner">Practice motion is on (demo goal: ${DEMO_MODE_REP_GOAL} reps — real games require ${REP_GOAL} reps to complete).</p>` : ""}
       ${body}
+      <div id="about-dialog" class="dialog-back" hidden>
+        <div class="dialog stack" role="dialog" aria-modal="true" aria-labelledby="about-title">
+          <h2 id="about-title">About KOAstride</h2>
+          <p><strong>A collaborative interdisciplinary project</strong> developed as part of a university project for the <strong>MS Physiotherapy program</strong>, bringing together software engineering and clinical physiotherapy expertise.</p>
+          <p>The application was developed by <strong>Tooba Nadeem</strong>, a 7th-semester BS Software Engineering student at FAST NUCES, in collaboration with <strong>Dr. Ahmed Saffee Ali</strong>, a practicing physiotherapist in Pakistan, who contributed his clinical knowledge and domain expertise.</p>
+          <p>The project aims to support individuals with <strong>Knee Osteoarthritis (KOA)</strong> through an affordable, desktop-based, webcam-controlled rehabilitation game that integrates guided knee exercises with interactive cognitive challenges.</p>
+          <div class="actions">
+            <button class="btn" id="about-close" type="button">Close</button>
+          </div>
+        </div>
+      </div>
     </div>
   `;
+}
+
+function bindAboutDialog(): void {
+  const dialog = document.querySelector<HTMLElement>("#about-dialog");
+  const open = (): void => {
+    if (dialog) dialog.hidden = false;
+    document.querySelector<HTMLButtonElement>("#about-close")?.focus();
+  };
+  const close = (): void => {
+    if (dialog) dialog.hidden = true;
+  };
+  document.querySelector("#brand-about")?.addEventListener("click", open);
+  document.querySelector("#about-btn")?.addEventListener("click", open);
+  document.querySelector("#about-close")?.addEventListener("click", close);
+}
+
+function showIntro(): void {
+  screen = "intro";
+  playing = false;
+  document.body.classList.remove("playing");
+  mount(`
+    <div class="page intro-page">
+      <section class="card stack intro-card">
+        <div class="intro-logo">
+          <span class="mark intro-mark" aria-hidden="true"></span>
+        </div>
+        <p class="eyebrow">Physiotherapy Exergame</p>
+        <h1 tabindex="-1">Welcome to KOAstride</h1>
+        <p>Move. Think. Progress. An affordable, browser-based knee rehabilitation game combining guided exercises with interactive challenges.</p>
+        <div class="actions intro-actions">
+          <button class="btn" id="enter-app" type="button">Enter KOAstride</button>
+        </div>
+      </section>
+    </div>
+  `);
+  playWelcomeSound();
+  document.querySelector("#enter-app")?.addEventListener("click", () => {
+    unlockAudio();
+    playWelcomeSound();
+    void showWelcome();
+  });
+  focusHeading();
 }
 
 function renderHeroArt(exercise: ExerciseId): string {
@@ -355,6 +411,7 @@ async function showWelcome(): Promise<void> {
     });
   });
   document.querySelector("#begin")?.addEventListener("click", begin);
+  bindAboutDialog();
   focusHeading();
   const history = document.querySelector("#history");
   if (!history) return;
