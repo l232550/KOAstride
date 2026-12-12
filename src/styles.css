@@ -109,6 +109,44 @@ p {
   align-items: center;
 }
 
+.brand-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.top-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.intro-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+}
+
+.intro-card {
+  max-width: 560px;
+  text-align: center;
+  justify-items: center;
+}
+
+.intro-mark {
+  width: 72px;
+  height: 72px;
+  border-radius: 22px;
+}
+
+.intro-actions {
+  justify-content: center;
+}
+
 .brand strong {
   display: block;
   font-size: 1.35rem;

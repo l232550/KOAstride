@@ -84,3 +84,13 @@ export function playPartyPopperSound(): void {
   playTone(ac, 1567.98, 0.14, 0.16, 0.09, "sine"); // G6
   playTone(ac, 2093.0, 0.22, 0.28, 0.1, "sine"); // C7
 }
+
+/** Calm, warm ambient welcome chord for the intro screen. */
+export function playWelcomeSound(): void {
+  const ac = audioContext();
+  if (!ac) return;
+  playTone(ac, 261.63, 0, 0.55, 0.07, "sine"); // C4
+  playTone(ac, 329.63, 0.1, 0.55, 0.06, "sine"); // E4
+  playTone(ac, 392.0, 0.2, 0.65, 0.06, "sine"); // G4
+  playTone(ac, 523.25, 0.32, 0.75, 0.05, "triangle"); // C5
+}
