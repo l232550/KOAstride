@@ -82,11 +82,28 @@ export class SteadyBoatCoach {
     }
 
     this.lostAt = null;
-    if (frame.angle < BOAT_STAND_MIN) {
+    const left = frame.legs.left;
+    const right = frame.legs.right;
+    const leftOk = left != null && left.confidence >= MIN_LANDMARK_VISIBILITY;
+    const rightOk = right != null && right.confidence >= MIN_LANDMARK_VISIBILITY;
+
+    let singleLeg = false;
+    if (leftOk && rightOk && left && right) {
+      const leftSupport = left.angle >= BOAT_STAND_MIN && (right.angle <= 145 || right.ankle.y < left.ankle.y - 0.04);
+      const rightSupport = right.angle >= BOAT_STAND_MIN && (left.angle <= 145 || left.ankle.y < right.ankle.y - 0.04);
+      singleLeg = leftSupport || rightSupport;
+    }
+
+    if (!singleLeg) {
       this.phase = "need-pose";
       this.holdMs = Math.max(0, this.holdMs - dt * 1.5);
       this.power = Math.min(1, this.holdMs / BOAT_HOLD_MS);
-      this.say("Stand tall on your supporting leg to steady the boat.", now);
+      this.say(
+        leftOk && rightOk
+          ? "Lift one foot off the floor to balance on one leg."
+          : "Face the camera so both legs are visible, then lift one foot.",
+        now,
+      );
       return;
     }
 
