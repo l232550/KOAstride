@@ -1,4 +1,4 @@
-import { playRepSound, playVictorySound, unlockAudio } from "../audio/sounds";
+import { playPartyPopperSound, playRepSound, playVictorySound, unlockAudio } from "../audio/sounds";
 import {
   BOAT_STAND_MIN,
   DEMO_MODE_REP_GOAL,
@@ -842,6 +842,7 @@ async function showDone(): Promise<void> {
   document.querySelector("#again")?.addEventListener("click", () => {
     void showWelcome();
   });
+  playPartyPopperSound();
   focusHeading();
 }
 

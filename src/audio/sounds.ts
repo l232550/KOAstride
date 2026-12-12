@@ -53,3 +53,34 @@ export function playVictorySound(): void {
   playTone(ac, 783.99, 0.22, 0.18, 0.18, "triangle"); // G5
   playTone(ac, 1046.5, 0.34, 0.45, 0.2, "sine"); // C6
 }
+
+/** Low-key party-popper pop + soft sparkle chimes for the session stats screen. */
+export function playPartyPopperSound(): void {
+  const ac = audioContext();
+  if (!ac) return;
+
+  // Soft filtered noise pop
+  const bufferSize = Math.floor(ac.sampleRate * 0.08);
+  const buffer = ac.createBuffer(1, bufferSize, ac.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i += 1) {
+    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.28));
+  }
+  const noise = ac.createBufferSource();
+  noise.buffer = buffer;
+  const filter = ac.createBiquadFilter();
+  filter.type = "bandpass";
+  filter.frequency.setValueAtTime(1100, ac.currentTime);
+  const gain = ac.createGain();
+  gain.gain.setValueAtTime(0.14, ac.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.08);
+  noise.connect(filter);
+  filter.connect(gain);
+  gain.connect(ac.destination);
+  noise.start();
+
+  // Light sparkle chimes
+  playTone(ac, 1318.5, 0.06, 0.14, 0.09, "sine"); // E6
+  playTone(ac, 1567.98, 0.14, 0.16, 0.09, "sine"); // G6
+  playTone(ac, 2093.0, 0.22, 0.28, 0.1, "sine"); // C7
+}
