@@ -201,45 +201,52 @@ function showIntro(): void {
   playing = false;
   document.body.classList.remove("playing");
   mount(`
-    <div class="intro-split">
-      <section class="intro-left">
-        <div class="intro-brand">
-          <span class="mark intro-mark" aria-hidden="true"></span>
+    <div class="pixel-intro">
+      <div class="pixel-sky" aria-hidden="true">
+        <div class="pixel-sun"></div>
+        <div class="pixel-cloud c1"></div>
+        <div class="pixel-cloud c2"></div>
+      </div>
+
+      <header class="pixel-top">
+        <div class="pixel-logo">
+          <span class="mark pixel-mark" aria-hidden="true"></span>
           <span>KOAstride</span>
         </div>
-        <div class="intro-copy">
-          <p class="intro-eyebrow">Physiotherapy Exergame</p>
-          <h1 tabindex="-1">Move. Think. Progress.</h1>
-          <p>An affordable, webcam-guided knee rehabilitation game that blends gentle physical exercises with engaging cognitive challenges — right from home.</p>
-          <div class="actions">
-            <button class="btn intro-cta" id="enter-app" type="button">Start Your Journey</button>
-          </div>
-        </div>
-        <p class="intro-foot">Designed for comfort, clarity, and steady daily progress.</p>
-      </section>
-      <aside class="intro-right" aria-hidden="true">
-        <div class="intro-feature">
-          <span class="intro-icon">🎯</span>
-          <div>
-            <strong>4 Guided Game Levels</strong>
-            <p>Open the Gate, Kick the Ball, Climb the Hill, and Steady the Boat.</p>
-          </div>
-        </div>
-        <div class="intro-feature">
-          <span class="intro-icon">🧠</span>
-          <div>
-            <strong>Cognitive Challenges</strong>
-            <p>Built to pair movement with memory, attention, and rule-following.</p>
-          </div>
-        </div>
-        <div class="intro-feature">
-          <span class="intro-icon">📈</span>
-          <div>
-            <strong>Track Your Progress</strong>
-            <p>Clear knee-angle feedback, rep goals, and local session summaries.</p>
-          </div>
-        </div>
-      </aside>
+      </header>
+
+      <main class="pixel-center">
+        <p class="pixel-sub">PHYSIOTHERAPY EXERGAME</p>
+        <h1 class="pixel-title" tabindex="-1">Move. Think. Progress.</h1>
+        <p class="pixel-desc">Guided knee rehabilitation meets 2D adventure — right from your webcam.</p>
+        <button class="pixel-start-btn" id="enter-app" type="button">▶ START</button>
+      </main>
+
+      <div class="pixel-ground" aria-hidden="true">
+        <svg viewBox="0 0 320 90" preserveAspectRatio="none" shape-rendering="crispEdges">
+          <!-- Distant pixel hills -->
+          <path d="M0 54 H24 V46 H48 V38 H84 V46 H108 V54 H156 V46 H184 V36 H224 V46 H252 V54 H320 V90 H0 Z" fill="#6ab87e"/>
+          <!-- Foreground grass & dirt -->
+          <rect x="0" y="58" width="320" height="10" fill="#4f9d64"/>
+          <rect x="0" y="68" width="320" height="22" fill="#8b5a3c"/>
+          <!-- Pixel flowers -->
+          <rect x="34" y="52" width="4" height="6" fill="#2d6e3e"/>
+          <rect x="32" y="48" width="8" height="4" fill="#ffe066"/>
+          <rect x="34" y="46" width="4" height="8" fill="#ffe066"/>
+          <rect x="266" y="52" width="4" height="6" fill="#2d6e3e"/>
+          <rect x="264" y="48" width="8" height="4" fill="#ff9ebb"/>
+          <rect x="266" y="46" width="4" height="8" fill="#ff9ebb"/>
+          <!-- Pixel mushrooms -->
+          <rect x="86" y="50" width="6" height="8" fill="#fff3d6"/>
+          <rect x="82" y="44" width="14" height="6" fill="#e05344"/>
+          <rect x="85" y="46" width="3" height="2" fill="#ffffff"/>
+          <rect x="91" y="45" width="3" height="2" fill="#ffffff"/>
+          <rect x="218" y="51" width="5" height="7" fill="#fff3d6"/>
+          <rect x="215" y="46" width="11" height="5" fill="#e05344"/>
+          <rect x="218" y="47" width="2" height="2" fill="#ffffff"/>
+        </svg>
+        <div class="pixel-ball" aria-hidden="true"></div>
+      </div>
     </div>
   `);
   playWelcomeSound();
