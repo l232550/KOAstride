@@ -139,12 +139,12 @@ function renderStepper(step: 1 | 2 | 3 | "after" | ""): string {
   return `
     <nav class="stepper" aria-label="Setup progress">
       ${labels
-        .map((label, i) => {
-          const num = i + 1;
-          const cls = num < step ? "is-done" : num === step ? "is-active" : "";
-          return `<span class="step-pill ${cls}">${num}. ${label}</span>`;
-        })
-        .join("")}
+      .map((label, i) => {
+        const num = i + 1;
+        const cls = num < step ? "is-done" : num === step ? "is-active" : "";
+        return `<span class="step-pill ${cls}">${num}. ${label}</span>`;
+      })
+      .join("")}
     </nav>
   `;
 }
@@ -182,12 +182,13 @@ function shell(body: string, step: 1 | 2 | 3 | "after" | ""): string {
         <div class="dialog stack" role="dialog" aria-modal="true" aria-labelledby="contact-title">
           <h2 id="contact-title">Contact</h2>
           <div class="stack-sm">
-            <strong>Connect with the developer &lt;3</strong>
+            <strong>The Developer &lt;3</strong>
+            <p class="note">Tooba Nadeem</p>
             <p class="note">LinkedIn: <a href="https://www.linkedin.com/in/tooba-nadeem/" target="_blank" rel="noreferrer">linkedin.com/in/tooba-nadeem</a></p>
             <p class="note">GitHub: <a href="https://github.com/l232550" target="_blank" rel="noreferrer">github.com/l232550</a></p>
           </div>
           <div class="stack-sm">
-            <strong>Contact the domain expert :D</strong>
+            <strong>The Domain Expert :D</strong>
             <p class="note">Dr. Ahmed Saffee Ali</p>
             <p class="note">LinkedIn: <a href="https://www.linkedin.com/in/ahmed-saffee-ali-6386b6205/" target="_blank" rel="noreferrer">linkedin.com/in/ahmed-saffee-ali-6386b6205</a></p>
           </div>
@@ -504,16 +505,15 @@ function showPain(when: "before" | "after"): void {
       <p>Choose a number from 0 to 10. This stays on this computer with your session.</p>
       <div class="pain-grid" id="pain-grid">
         ${PAIN_WORDS.map((_, index) => {
-          const level = index <= 2 ? "low" : index <= 6 ? "mid" : "high";
-          return `<button type="button" data-level="${level}" aria-pressed="false">${index}</button>`;
-        }).join("")}
+      const level = index <= 2 ? "low" : index <= 6 ? "mid" : "high";
+      return `<button type="button" data-level="${level}" aria-pressed="false">${index}</button>`;
+    }).join("")}
       </div>
       <p id="pain-caption" class="note" aria-live="polite">Choose the number that fits right now.</p>
-      <p id="pain-warning" class="warning" hidden>${
-        when === "before"
-          ? "Pain is high. Check with your physiotherapist before you exercise. You can still continue, or press Not now."
-          : "Pain is still high. Let your physiotherapist know before you do more."
-      }</p>
+      <p id="pain-warning" class="warning" hidden>${when === "before"
+      ? "Pain is high. Check with your physiotherapist before you exercise. You can still continue, or press Not now."
+      : "Pain is still high. Let your physiotherapist know before you do more."
+    }</p>
       <div class="actions">
         <button class="btn" id="pain-next" type="button" disabled>${when === "before" ? "Continue" : "See my session"}</button>
         <button class="btn secondary" id="pain-skip" type="button">Prefer not to say</button>
@@ -610,15 +610,14 @@ function showInstructions(): void {
     `
     <section class="card stack">
       <h1 tabindex="-1">${isClimb ? "How to play: Climb the hill" : isBoat ? "How to play: Steady the boat" : isGate ? "How to play: Open the gate" : "How to play: Kick the ball"}</h1>
-      <p>${
-        isClimb
-          ? "Read these steps before you step back. This round uses a gentle mini-squat or sit-to-stand — each rep moves your hiker uphill."
-          : isBoat
-            ? "Read these steps before you step back. This round uses single-leg balance — holding steady keeps the boat level."
-            : isGate
-              ? "Read these steps before you step back. This round uses heel slides or knee flexion — bending your knee opens the garden gate."
-              : "Read these steps before you step back to your chair. This round uses a seated knee extension — the character's leg follows your knee."
-      }</p>
+      <p>${isClimb
+      ? "Read these steps before you step back. This round uses a gentle mini-squat or sit-to-stand — each rep moves your hiker uphill."
+      : isBoat
+        ? "Read these steps before you step back. This round uses single-leg balance — holding steady keeps the boat level."
+        : isGate
+          ? "Read these steps before you step back. This round uses heel slides or knee flexion — bending your knee opens the garden gate."
+          : "Read these steps before you step back to your chair. This round uses a seated knee extension — the character's leg follows your knee."
+    }</p>
       <ol class="steps-grid">
         ${stepsHtml}
       </ol>
@@ -914,13 +913,12 @@ async function showDone(): Promise<void> {
     : "Every rep counts! Listen to your knee and keep up the steady progress.";
   const confettiHtml = completedGoal
     ? `<div class="confetti-burst" aria-hidden="true">${[10, 20, 32, 45, 58, 70, 82, 92]
-        .map(
-          (left, i) =>
-            `<span class="confetti-piece" style="left:${left}%;background:${
-              ["#17806d", "#e89b1e", "#1ea88f", "#d85947"][i % 4]
-            };animation-delay:${i * 70}ms"></span>`,
-        )
-        .join("")}</div>`
+      .map(
+        (left, i) =>
+          `<span class="confetti-piece" style="left:${left}%;background:${["#17806d", "#e89b1e", "#1ea88f", "#d85947"][i % 4]
+          };animation-delay:${i * 70}ms"></span>`,
+      )
+      .join("")}</div>`
     : "";
   mount(shell(
     `
