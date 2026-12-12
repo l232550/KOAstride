@@ -1,0 +1,55 @@
+let ctx: AudioContext | null = null;
+
+function audioContext(): AudioContext | null {
+  if (typeof window === "undefined") return null;
+  const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!Ctor) return null;
+  if (!ctx) ctx = new Ctor();
+  if (ctx.state === "suspended") void ctx.resume();
+  return ctx;
+}
+
+/** Call on a user gesture (e.g. button click) so browser autoplay policy allows audio. */
+export function unlockAudio(): void {
+  audioContext();
+}
+
+function playTone(
+  ac: AudioContext,
+  freq: number,
+  startOffset: number,
+  duration: number,
+  volume: number,
+  type: OscillatorType = "sine",
+): void {
+  const now = ac.currentTime + startOffset;
+  const osc = ac.createOscillator();
+  const gain = ac.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, now);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+  osc.connect(gain);
+  gain.connect(ac.destination);
+  osc.start(now);
+  osc.stop(now + duration + 0.02);
+}
+
+/** Soft, encouraging two-note chime played whenever a repetition is counted. */
+export function playRepSound(): void {
+  const ac = audioContext();
+  if (!ac) return;
+  playTone(ac, 523.25, 0, 0.14, 0.14, "sine"); // C5
+  playTone(ac, 659.25, 0.09, 0.22, 0.16, "triangle"); // E5
+}
+
+/** Bright ascending 4-note victory fanfare played when a game is completed. */
+export function playVictorySound(): void {
+  const ac = audioContext();
+  if (!ac) return;
+  playTone(ac, 523.25, 0, 0.16, 0.16, "triangle"); // C5
+  playTone(ac, 659.25, 0.11, 0.16, 0.16, "triangle"); // E5
+  playTone(ac, 783.99, 0.22, 0.18, 0.18, "triangle"); // G5
+  playTone(ac, 1046.5, 0.34, 0.45, 0.2, "sine"); // C6
+}

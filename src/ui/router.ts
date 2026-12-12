@@ -1,3 +1,4 @@
+import { playRepSound, playVictorySound, unlockAudio } from "../audio/sounds";
 import {
   BOAT_STAND_MIN,
   DEMO_MODE_REP_GOAL,
@@ -36,6 +37,7 @@ let selectedExercise: ExerciseId = "open-the-gate";
 let playing = false;
 let paused = false;
 let autoFinishTimer: number | null = null;
+let lastRepCount = 0;
 let game: { destroy: (removeCanvas: boolean) => void } | null = null;
 let stableSince: number | null = null;
 let countdownStart: number | null = null;
@@ -78,6 +80,14 @@ export function startApp(): void {
             : selectedExercise === "open-the-gate"
               ? gateCoach.view().reps
               : coach.view().reps;
+      if (activeReps > lastRepCount) {
+        lastRepCount = activeReps;
+        if (activeReps >= targetReps(isDemo())) {
+          playVictorySound();
+        } else {
+          playRepSound();
+        }
+      }
       if (activeReps >= targetReps(isDemo()) && autoFinishTimer == null) {
         autoFinishTimer = window.setTimeout(() => {
           autoFinishTimer = null;
@@ -359,8 +369,10 @@ async function showWelcome(): Promise<void> {
 }
 
 function begin(): void {
+  unlockAudio();
   resetLiveSession();
   const goal = targetReps(isDemo());
+  lastRepCount = 0;
   coach.reset();
   climbCoach.reset();
   coach.setGoal(goal);
@@ -663,6 +675,7 @@ function showPlay(): void {
   const isBoat = selectedExercise === "steady-the-boat";
   const isGate = selectedExercise === "open-the-gate";
   const goal = targetReps(isDemo());
+  lastRepCount = 0;
   coach.reset();
   climbCoach.reset();
   boatCoach.reset();
