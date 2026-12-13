@@ -1,6 +1,8 @@
 # KOAstride
 
-Browser-based physiotherapy exercise game for knee osteoarthritis. The first playable slice is **Kick the Ball**: a seated knee extension, tracked with the webcam, that kicks a ball.
+Browser-based physiotherapy exercise game for knee osteoarthritis.
+
+**Live Demo:** https://koastridephysio.vercel.app The first playable slice is **Kick the Ball**: a seated knee extension, tracked with the webcam, that kicks a ball.
 
 Your camera picture is processed in the browser. It is not recorded or uploaded. A MediaPipe pose model is downloaded so pose detection can run locally.
 
