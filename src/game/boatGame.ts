@@ -57,8 +57,11 @@ class BoatScene extends Phaser.Scene {
     this.wavePhase += step * 2.2;
     this.cloudShift = (this.cloudShift + step * 8) % (WIDTH + 240);
 
-    const targetTilt = view.phase === "balancing" ? 0 : Math.sin(this.wavePhase * 1.3) * 0.16;
-    this.tilt += (targetTilt - this.tilt) * Math.min(1, step * 5);
+    const targetTilt =
+      view.phase === "balancing"
+        ? 0
+        : Math.sin(this.wavePhase * 2.1) * 0.22 + Math.sin(this.wavePhase * 4.7) * 0.12;
+    this.tilt += (targetTilt - this.tilt) * Math.min(1, step * 6);
 
     if (view.held && view.held.id !== this.seenHold) {
       this.seenHold = view.held.id;
@@ -72,7 +75,7 @@ class BoatScene extends Phaser.Scene {
       this.banner.setAlpha(Math.max(0, this.banner.alpha - step * 3));
     }
 
-    this.redraw(view.power);
+    this.redraw(view.power, view.phase === "balancing");
   }
 
   private drawBoat(g: Phaser.GameObjects.Graphics): void {
@@ -101,7 +104,7 @@ class BoatScene extends Phaser.Scene {
     g.fillTriangle(-4, -124, -64, -36, -4, -26);
   }
 
-  private redraw(power: number): void {
+  private redraw(power: number, balancing: boolean): void {
     const g = this.gfx;
     g.clear();
 
@@ -132,8 +135,10 @@ class BoatScene extends Phaser.Scene {
       g.fillEllipse(x, y, 120, 34);
     }
 
-    // Position boat on waves
-    const bob = Math.sin(this.wavePhase) * 6;
+    // Position boat on waves (more haphazard heave when off-balance, steady when balancing)
+    const bob = balancing
+      ? Math.sin(this.wavePhase) * 3
+      : Math.sin(this.wavePhase * 2.4) * 10 + Math.cos(this.wavePhase * 4.1) * 5;
     this.boatGfx.setPosition(WIDTH / 2, 338 + bob);
     this.boatGfx.setRotation(this.tilt);
 

@@ -171,8 +171,8 @@ function shell(body: string, step: 1 | 2 | 3 | "after" | ""): string {
         <div class="dialog stack" role="dialog" aria-modal="true" aria-labelledby="about-title">
           <h2 id="about-title">About KOAstride</h2>
           <p><strong>A collaborative interdisciplinary project</strong> developed as part of a university project for the <strong>MS Physiotherapy program</strong>, bringing together software engineering and clinical physiotherapy expertise.</p>
-          <p>The application was developed by <strong>Tooba Nadeem</strong>, a 7th-semester BS Software Engineering student at FAST NUCES, in collaboration with <strong>Dr. Ahmed Saffee Ali</strong>, a practicing physiotherapist in Pakistan, who contributed his clinical knowledge and domain expertise.</p>
-          <p>The project aims to support individuals with <strong>Knee Osteoarthritis (KOA)</strong> through an affordable, desktop-based, webcam-controlled rehabilitation game that integrates guided knee exercises with interactive cognitive challenges.</p>
+          <p>The application was developed by <strong>Tooba Nadeem</strong>, a 7th-semester BS Software Engineering student at FAST NUCES, in collaboration with <strong>Dr. Ahmed Saffee Ali PT</strong>, a practicing physiotherapist in Pakistan, who contributed his clinical knowledge and domain expertise.</p>
+          <p>The project aims to support individuals with <strong>Knee Osteoarthritis (KOA)</strong> through an affordable, browser-based, webcam-controlled rehabilitation game that integrates guided knee exercises with interactive challenges.</p>
           <div class="actions">
             <button class="btn" id="about-close" type="button">Close</button>
           </div>
@@ -189,7 +189,7 @@ function shell(body: string, step: 1 | 2 | 3 | "after" | ""): string {
           </div>
           <div class="stack-sm">
             <strong>The Domain Expert :D</strong>
-            <p class="note">Dr. Ahmed Saffee Ali</p>
+            <p class="note">Dr. Ahmed Saffee Ali PT</p>
             <p class="note">LinkedIn: <a href="https://www.linkedin.com/in/ahmed-saffee-ali-6386b6205/" target="_blank" rel="noreferrer">linkedin.com/in/ahmed-saffee-ali-6386b6205</a></p>
           </div>
           <div class="actions">
@@ -588,8 +588,8 @@ function showInstructions(): void {
       ? `
         <li><span class="step-num">1</span><span>Turn on your camera next, then stand about two metres back (with or without chair support).</span></li>
         <li><span class="step-num">2</span><span>Stand tall on your supporting leg (≥ ${BOAT_STAND_MIN}°) and bend the other knee behind you.</span></li>
-        <li><span class="step-num">3</span><span>Hold your balance steady for 10 seconds to level the boat.</span></li>
-        <li><span class="step-num">4</span><span>Each steady 10-second hold earns points. Rest whenever you need.</span></li>
+        <li><span class="step-num">3</span><span>Hold your balance steady for 5 seconds to level the boat.</span></li>
+        <li><span class="step-num">4</span><span>Each steady 5-second hold earns points. Rest whenever you need.</span></li>
         <li><span class="step-num">5</span><span>Once your pose is steady on the next screen, the game starts automatically in 3s.</span></li>
       `
       : isGate
